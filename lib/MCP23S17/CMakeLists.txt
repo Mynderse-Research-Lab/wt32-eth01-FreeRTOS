@@ -10,5 +10,4 @@ idf_component_register(
         esp_common
         log
         freertos
-        Class1Gate
 )

@@ -103,11 +103,12 @@ batches while the TFT's chip select is low
 ([St7789Driver.cpp:255](/lib/SpiDisplay/src/driver/St7789Driver.cpp#L255)). One
 commit each, in this order.
 
-**Status:** step 5 done.
+**Status:** steps 5 and 6 done.
 
 5.  Add `Class1Gate`; the scanner and Spi3Bus use it.
-6.  Hand MCP23S17 its bus guard at init; remove its `spi3_*` calls, its bus
-    setup and `skip_bus_init`.
+6.  Hand MCP23S17 its bus guard at init (boot wires Class1Gate's wait, as the
+    driver used before); remove its Class 1 calls, its bus setup and
+    `skip_bus_init`.
 7.  Rename Spi3Bus to `Spi3Arbiter`; give it the one Class 1 wait and the
     exclusive window; the TFT writes use the window. The TFT task's own Class 1
     skip stays until G-D3.

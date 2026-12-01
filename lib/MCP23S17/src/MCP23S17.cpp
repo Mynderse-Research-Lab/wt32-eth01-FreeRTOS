@@ -22,30 +22,13 @@ mcp23s17_handle_t mcp23s17_init(const mcp23s17_config_t* config) {
     memset(handle, 0, sizeof(struct mcp23s17_handle));
     handle->device_address = config->device_address & 0x07;
     handle->spi_host = config->spi_host;
-    handle->owns_bus = !config->skip_bus_init;
+    handle->bus_wait_idle = config->bus_wait_idle;
+    handle->bus_busy = config->bus_busy;
     handle->spi_mutex = xSemaphoreCreateMutex();
     if (handle->spi_mutex == NULL) {
         ESP_LOGE(TAG, "Failed to create SPI mutex");
         free(handle);
         return NULL;
-    }
-
-    if (handle->owns_bus) {
-        spi_bus_config_t bus_cfg = {};
-        bus_cfg.miso_io_num = config->miso_pin;
-        bus_cfg.mosi_io_num = config->mosi_pin;
-        bus_cfg.sclk_io_num = config->sclk_pin;
-        bus_cfg.quadwp_io_num = -1;
-        bus_cfg.quadhd_io_num = -1;
-        bus_cfg.max_transfer_sz = 32;
-
-        esp_err_t bus_ret = spi_bus_initialize(config->spi_host, &bus_cfg, SPI_DMA_CH_AUTO);
-        if (bus_ret != ESP_OK) {
-            ESP_LOGE(TAG, "SPI bus init failed: %s", esp_err_to_name(bus_ret));
-            vSemaphoreDelete(handle->spi_mutex);
-            free(handle);
-            return NULL;
-        }
     }
 
     spi_device_interface_config_t dev_cfg = {};
@@ -61,9 +44,6 @@ mcp23s17_handle_t mcp23s17_init(const mcp23s17_config_t* config) {
     esp_err_t ret = spi_bus_add_device(config->spi_host, &dev_cfg, &handle->spi_device);
     if (ret != ESP_OK) {
         ESP_LOGE(TAG, "SPI device add failed: %s", esp_err_to_name(ret));
-        if (handle->owns_bus) {
-            spi_bus_free(config->spi_host);
-        }
         vSemaphoreDelete(handle->spi_mutex);
         free(handle);
         return NULL;
@@ -114,8 +94,8 @@ mcp23s17_handle_t mcp23s17_init(const mcp23s17_config_t* config) {
         ESP_LOGI(TAG, "MCP23S17 communication verified (IODIRA=0x%02X)", check_dir);
     }
 
-    ESP_LOGI(TAG, "MCP23S17 initialized (address: 0x%02X, shared_bus=%d)",
-             0x20 | handle->device_address, config->skip_bus_init ? 1 : 0);
+    ESP_LOGI(TAG, "MCP23S17 initialized (address: 0x%02X, bus guard=%d)",
+             0x20 | handle->device_address, handle->bus_wait_idle != NULL ? 1 : 0);
     return handle;
 }
 
@@ -125,9 +105,6 @@ void mcp23s17_deinit(mcp23s17_handle_t handle) {
     if (handle->spi_device) {
         spi_bus_remove_device(handle->spi_device);
         handle->spi_device = NULL;
-    }
-    if (handle->owns_bus) {
-        spi_bus_free(handle->spi_host);
     }
     if (handle->spi_mutex) {
         vSemaphoreDelete(handle->spi_mutex);

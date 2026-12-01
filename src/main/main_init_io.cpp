@@ -10,6 +10,7 @@
 #include "EthernetLink.h"
 #include "MCP23S17.h"
 #include "Spi3Bus.h"
+#include "Class1Gate.h"
 #include "SpiDisplay.h"
 #include "UiManager.h"
 #include "driver/gpio.h"
@@ -103,12 +104,11 @@ void bootInitIo() {
         mcp23s17_config_t mcpCfg = {};
         mcpCfg.spi_host = spi3::host();
         mcpCfg.cs_pin = static_cast<gpio_num_t>(SPI3_CS_MCP_GPIO);
-        mcpCfg.miso_pin = static_cast<gpio_num_t>(SPI3_MISO_GPIO);
-        mcpCfg.mosi_pin = static_cast<gpio_num_t>(SPI3_MOSI_GPIO);
-        mcpCfg.sclk_pin = static_cast<gpio_num_t>(SPI3_SCLK_GPIO);
         mcpCfg.device_address = MCP23S17_HW_ADDR;
         mcpCfg.clock_speed_hz = SPI3_MCP_CLOCK_HZ;
-        mcpCfg.skip_bus_init = true;
+        // Class 1 on SPI2 goes first: the expander waits on Class1Gate.
+        mcpCfg.bus_wait_idle = class1_gate_wait_idle;
+        mcpCfg.bus_busy = class1_gate_active;
         if (!gpio_expander_init(&mcpCfg)) {
             ESP_LOGW(TAG, "MCP23S17 init failed — Field I/O unavailable");
         } else if (gpio_expander_configure_field_and_ui() != ESP_OK) {

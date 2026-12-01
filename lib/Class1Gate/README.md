@@ -27,7 +27,8 @@ ESP-IDF `freertos` only.
     (`EipScannerTask.cpp`, `EipScannerConfig.cpp`).
 -   Spi3Bus waits on it before taking the bus; `spi3::init` calls
     `class1gate::init`.
--   The MCP23S17 lock waits on it.
+-   Boot hands `class1_gate_wait_idle` and `class1_gate_active` to the MCP23S17
+    driver as its bus guard (`src/main/main_init_io.cpp`).
 -   The TFT UI task skips a cycle while it is active
     (`src/main/main_tasks.cpp`).
 

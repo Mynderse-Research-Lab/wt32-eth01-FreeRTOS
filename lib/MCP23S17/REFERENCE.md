@@ -40,26 +40,28 @@ null on failure.
 return `ESP_ERR_INVALID_ARG` for a null handle or a pin above 15, and
 `ESP_ERR_INVALID_STATE` when the lock times out. A successful SPI write returns
 `ESP_OK`. The shadow byte is updated before that write's result is known
-(`MCP23S17.cpp:151–157` for direction). G-D6.
+(`MCP23S17.cpp:128–134` for direction). G-D6.
 
 `mcp23s17_read_pin` returns 0 when the handle is null, the pin is above 15, or
-the register read fails (`MCP23S17.cpp:234–244`). `mcp23s17_read_port` returns 0
-on a null handle or a failed read (`MCP23S17.cpp:270–279`). G-D6.
+the register read fails (`MCP23S17.cpp:211–221`). `mcp23s17_read_port` returns 0
+on a null handle or a failed read (`MCP23S17.cpp:247–256`). G-D6.
 
 `mcp23s17_set_pin_interrupt` sets INTCON so the pin is compared with DEFVAL,
-then writes that DEFVAL from `trigger_on_rising` (`MCP23S17.cpp:318–342`). The
+then writes that DEFVAL from `trigger_on_rising` (`MCP23S17.cpp:295–319`). The
 header comment calls the flag a rising or falling edge.
 
-The header comment says the default clock is 10 MHz (`MCP23S17.h:51`). A
-`clock_speed_hz` of 0 is stored as 1 MHz (`MCP23S17.cpp:52`). The gantry passes
+The header comment says the default clock is 10 MHz (`MCP23S17.h:48`). A
+`clock_speed_hz` of 0 is stored as 1 MHz (`MCP23S17.cpp:35`). The gantry passes
 `SPI3_MCP_CLOCK_HZ`, which is 1,000,000.
 
 ## Lock
 
-`mcp23s17_lock` (`MCP23S17Bus.cpp:15–18, 39`) tries up to four times. Each try
-waits up to 8 ms for Class 1 to be idle, then up to 8 ms for the handle mutex.
-The mutex is then held across `spi_device_polling_transmit`. That IDF call waits
-for the SPI bus lock with no timeout of ours. G-D3.
+`mcp23s17_lock` (`MCP23S17Bus.cpp:14–17, 38`) tries up to four times. Each try
+waits up to 8 ms for the bus guard to report idle, then up to 8 ms for the
+handle mutex, and re-checks the guard while holding it. Without a guard, it only
+takes the mutex. On this board the guard is Class1Gate. The mutex is then held
+across `spi_device_polling_transmit`. That IDF call waits for the SPI bus lock
+with no timeout of ours. G-D3.
 
 The handle mutex and the Spi3Bus mutex are different locks. G-D6. See
 `lib/Spi3Bus/REFERENCE.md`.
@@ -91,7 +93,8 @@ config.spi_host = spi3::host();
 config.cs_pin = (gpio_num_t)SPI3_CS_MCP_GPIO;
 config.device_address = MCP23S17_HW_ADDR;
 config.clock_speed_hz = SPI3_MCP_CLOCK_HZ;
-config.skip_bus_init = true;
+config.bus_wait_idle = class1_gate_wait_idle;
+config.bus_busy = class1_gate_active;
 mcp23s17_handle_t handle = mcp23s17_init(&config);
 ```
 
@@ -104,8 +107,8 @@ items. Not re-checked since; confirm against the code before acting.
 
 | # | Category | Location | Finding | Evidence |
 |---|---|---|---|---|
-| M7 | cleanup | `MCP23S17Bus.cpp:155-160` | Debug register writes bypass the caches, so writing IODIR or OLAT that way makes `verify_config` fail | Confirmed |
-| M8 | docs | `README.md`; `MCP23S17.h:51`; `Spi3Bus.h:13` | Stale channel map. The real map (`gantry_app_constants.h:44-71`): TFT CS on ESP GPIO32; PB0 KO, PB1 PUSH, PB2 ENC_B, PB3 ENC_A, PB4 BLK unused, PB5 DC, PB6 RES, PB7 W5500 RSTn. The header says the default clock is 10 MHz; the code uses 1 MHz. `set_pin_interrupt` is described as edge-triggered, but it sets INTCON (compare against DEFVAL) | Confirmed; interrupt semantics Suggested (MCP23S17 datasheet INTCON/DEFVAL) |
+| M7 | cleanup | `MCP23S17Bus.cpp:153-158` | Debug register writes bypass the caches, so writing IODIR or OLAT that way makes `verify_config` fail | Confirmed |
+| M8 | docs | `README.md`; `MCP23S17.h:48`; `Spi3Bus.h:13` | Stale channel map. The real map (`gantry_app_constants.h:44-71`): TFT CS on ESP GPIO32; PB0 KO, PB1 PUSH, PB2 ENC_B, PB3 ENC_A, PB4 BLK unused, PB5 DC, PB6 RES, PB7 W5500 RSTn. The header says the default clock is 10 MHz; the code uses 1 MHz. `set_pin_interrupt` is described as edge-triggered, but it sets INTCON (compare against DEFVAL) | Confirmed; interrupt semantics Suggested (MCP23S17 datasheet INTCON/DEFVAL) |
 
 **Dead code:** `mcp23s17_write_port`, `mcp23s17_set_pin_interrupt`, and the
 IPOL, INTF and INTCAP defines.

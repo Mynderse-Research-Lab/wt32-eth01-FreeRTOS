@@ -34,15 +34,15 @@ which calls `multiAxisRecover` (`EipScannerTask.cpp`).
 | `EipLog` | 0 | 2 | 4,096 | `kLogTaskCore`, `kLogTaskPriority`, `kLogTaskStack` |
 
 Hold keepalive period is 5 ms. Reopen keepalive is `kReopenKeepalivePeriodMs` =
-2 (`EipScannerTaskInternal.h:105`).
+2 (`EipScannerTaskInternal.h:104`).
 
 ## Timing the code uses
 
 | Constant | Value | Line |
 |---|---|---|
-| `kReconnectIdleMs` | 500 ms | `EipScannerTaskInternal.h:70` |
-| `kLinkSettleMs` | 300 ms | `EipScannerTaskInternal.h:69` |
-| `kPostResetSettleMs` | 100 ms | `EipScannerTaskInternal.h:71` |
+| `kReconnectIdleMs` | 500 ms | `EipScannerTaskInternal.h:69` |
+| `kLinkSettleMs` | 300 ms | `EipScannerTaskInternal.h:68` |
+| `kPostResetSettleMs` | 100 ms | `EipScannerTaskInternal.h:70` |
 | soft T→O misses | 2 (`shouldTeardownAfterInputMisses` default) | `EipClass1Timing.h:71–73` |
 | `kClass1StaleTeardownRpiMultiples` | 10 | `EipClass1Timing.h:79` |
 | `kClass1StaleGateGraceRpiMultiples` | 3 | `EipClass1Timing.h:81` |
@@ -52,7 +52,7 @@ Hold keepalive period is 5 ms. Reopen keepalive is `kReopenKeepalivePeriodMs` =
 | overrun yield | every 8 consecutive overruns | `EipClass1Timing.h:50` |
 
 After `kMaxChipRecovers`, `escalateChipRecover` waits 10 s, clears the streak
-and retries (`EipScannerTaskInternal.h:347–353`). It does not call
+and retries (`EipScannerTaskInternal.h:346–352`). It does not call
 `esp_restart`. The comment at `EipScannerTask.h:7` still says `esp_restart`.
 
 `ExchangeStatus` (`EipClass1Timing.h:119–123`): `kOk`, `kOutputSendFailed` (chip
@@ -105,8 +105,8 @@ items. Not re-checked since; confirm against the code before acting.
 |---|---|---|---|---|
 | E4 | bug, latent | `EipMultiScannerConnect.cpp:161-166` | `bindSharedUdp()` never joins a multicast group, so `CONFIG_EIP_TO_POINT_TO_POINT=n` would leave every axis stale. Production uses P2P | Confirmed |
 | E6 | risk | `EipMultiScanner.cpp:175, 188` | The drain applies the oldest T->O frame per axis and discards newer ones read in the same cycle. The test asserts this | Confirmed; impact Suggested |
-| E7 | risk | `EipScannerTaskInternal.h:327-340, 391-410` | During a per-axis reopen (up to about 6.5 s: TCP connect, RegisterSession up to 5 s, attribute 13, Forward_Open) the keepalive helper never checks X/Z feedback age | Confirmed |
-| E8 | bug, low probability | `EipScannerTaskInternal.h:373-384` | `stopKeepalive` gives up after 50 ms while the helper still holds a pointer to a context on the caller's stack | Confirmed |
+| E7 | risk | `EipScannerTaskInternal.h:326-339, 390-409` | During a per-axis reopen (up to about 6.5 s: TCP connect, RegisterSession up to 5 s, attribute 13, Forward_Open) the keepalive helper never checks X/Z feedback age | Confirmed |
+| E8 | bug, low probability | `EipScannerTaskInternal.h:372-383` | `stopKeepalive` gives up after 50 ms while the helper still holds a pointer to a context on the caller's stack | Confirmed |
 | E9 | docs/risk | `EipScannerTask.h:36-41`; `gantry_console_cfg.cpp:13, 97-99` | If the 5 s `pauseClass1` timeout expires after the task broke out for the planned close, Class 1 is already closed yet `cfg save` reports that it did not close | Suggested: time a dropped-session save (G-B1) |
 | E11 | error handling | `Hcs01ComwsClient.cpp:51-58, 98-186, 332-388` | `runCommand` ignores every `setVar` result. `runAutotune` ignores two arguments and always reports success. HTTP status is never checked and responses truncate at 1,023 bytes | Confirmed |
 | E12 | error handling | `EipScannerConfig.cpp:119`; `EipScannerTask.cpp:174`; `Kinetix5100ParamAccess.cpp:24-31`; `EipMultiScannerConnect.cpp:261-265` | `acquireBus()` result discarded; empty payload for sizes other than 2 or 4; "CIP status 0x00" logged when the transport failed | Confirmed |

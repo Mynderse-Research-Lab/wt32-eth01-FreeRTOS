@@ -9,8 +9,9 @@ uses it.
 C driver for the MCP23S17 16-bit SPI GPIO expander on SPI3. It caches IODIR,
 GPPU and OLAT, and serialises register access with a per-handle mutex.
 
-On this board the bus is owned by `Spi3Bus`. Callers pass `skip_bus_init = true`
-after `spi3::init()`.
+The caller sets up the SPI bus first; on this board that is `spi3::init()`. A
+bus guard can be handed in at init; boot hands it Class1Gate's wait, so every
+register access waits while Class 1 is active.
 
 ## Maturity
 
@@ -20,8 +21,7 @@ Runs on the gantry. G-D3 and G-D6 are open and concern this driver.
 
 ## Dependencies
 
-ESP-IDF `esp_driver_spi`, `esp_driver_gpio`, `esp_common`, `log`, `freertos`,
-and `Class1Gate`.
+ESP-IDF `esp_driver_spi`, `esp_driver_gpio`, `esp_common`, `log` and `freertos`.
 
 ## Consumers
 

@@ -50,7 +50,8 @@ struct mcp23s17_handle {
     uint8_t port_b_output;
     uint8_t port_a_pullup;
     uint8_t port_b_pullup;
-    bool owns_bus;
+    bool (*bus_wait_idle)(uint32_t timeout_ms);  // bus guard, or NULL
+    bool (*bus_busy)(void);
     // Current holder of spi_mutex, for the timeout log (G-D3).
     volatile int64_t held_since_us;
     char holder[16];

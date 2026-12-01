@@ -10,12 +10,11 @@
 #include <string.h>
 #include "freertos/task.h"
 #include "esp_timer.h"
-#include "Class1Gate.h"
 
 static constexpr TickType_t kMcpSpiLockTimeoutTicks = pdMS_TO_TICKS(8);
-static constexpr uint32_t kMcpClass1WaitMs = 8;
-// Re-checks if Class 1 re-entered between the idle wake-up and the mutex.
-static constexpr int kMcpClass1RetryAttempts = 4;
+static constexpr uint32_t kMcpGuardWaitMs = 8;
+// Re-checks if the bus went busy between the guard's wake-up and the mutex.
+static constexpr int kMcpGuardRetryAttempts = 4;
 
 // Why the last mcp23s17_lock() failed (for the error log).
 static const char* s_lock_fail = "";
@@ -41,7 +40,7 @@ bool mcp23s17_lock(mcp23s17_handle_t handle) {
         s_lock_fail = "no handle";
         return false;
     }
-    if (handle->owns_bus) {
+    if (handle->bus_wait_idle == NULL || handle->bus_busy == NULL) {
         if (xSemaphoreTake(handle->spi_mutex, kMcpSpiLockTimeoutTicks) == pdTRUE) {
             mcp23s17_note_holder(handle);
             return true;
@@ -50,25 +49,24 @@ bool mcp23s17_lock(mcp23s17_handle_t handle) {
         return false;
     }
 
-    // Shared SPI3: defer while a Class 1 exchange is in its critical section.
-    // Block on the exit edge (no mutex held) instead of per-tick polling,
-    // which aliased with the tick-aligned 2 ms exchange and timed out.
-    for (int attempt = 0; attempt < kMcpClass1RetryAttempts; ++attempt) {
-        if (!class1_gate_wait_idle(kMcpClass1WaitMs)) {
-            s_lock_fail = "Class 1 idle wait timeout";
+    // Wait for the bus guard without the mutex, then re-check it with the
+    // mutex held in case the bus went busy again in between.
+    for (int attempt = 0; attempt < kMcpGuardRetryAttempts; ++attempt) {
+        if (!handle->bus_wait_idle(kMcpGuardWaitMs)) {
+            s_lock_fail = "bus guard wait timeout";
             return false;
         }
         if (xSemaphoreTake(handle->spi_mutex, kMcpSpiLockTimeoutTicks) != pdTRUE) {
             s_lock_fail = "mutex timeout";
             return false;
         }
-        if (!class1_gate_active()) {
+        if (!handle->bus_busy()) {
             mcp23s17_note_holder(handle);
             return true;
         }
         xSemaphoreGive(handle->spi_mutex);
     }
-    s_lock_fail = "Class 1 re-entered on every retry";
+    s_lock_fail = "bus busy on every retry";
     return false;
 }
 
