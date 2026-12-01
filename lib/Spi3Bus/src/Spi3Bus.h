@@ -19,11 +19,9 @@
 namespace spi3 {
 
 bool init();
-void deinit();
 bool isReady();
 
 spi_host_device_t host();
-SemaphoreHandle_t mutex();
 
 void class1CriticalEnter();
 void class1CriticalExit();

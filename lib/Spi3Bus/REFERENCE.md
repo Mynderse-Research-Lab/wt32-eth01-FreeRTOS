@@ -14,10 +14,8 @@ Public header: `lib/Spi3Bus/src/Spi3Bus.h`. The nesting counter is
 
 ```c
 bool init();
-void deinit();
 bool isReady();
 spi_host_device_t host();
-SemaphoreHandle_t mutex();
 
 void class1CriticalEnter();
 void class1CriticalExit();
@@ -44,7 +42,7 @@ Three locks can sit on one SPI3 transfer:
 1.  The Class 1 critical flag. `withMcp` and `withTft` wait until it is clear
     before taking the bus mutex. A transfer that has already started is not
     aborted. G-D3.
-2.  The Spi3Bus mutex (`mutex()`). `withMcp` and `withTft` take it.
+2.  The Spi3Bus mutex. `withMcp` and `withTft` take it.
 3.  The MCP23S17 mutex. The MCP driver takes it on its own. `withMcp` does not.
     G-D6.
 
@@ -100,8 +98,6 @@ items. Not re-checked since; confirm against the code before acting.
 |---|---|---|---|---|
 | S3 | risk | `Spi3Bus.h` (`std::function` parameters) | Lambdas capturing three words probably exceed the `std::function` small-buffer size on Xtensa, so every TFT data write may allocate on core 0 | Suggested: check `sizeof(std::_Any_data)` on target, or trace the heap |
 | S4 | cleanup | `Spi3Bus.cpp:80, 91`; `CMakeLists.txt:6`, `Spi3Bus.cpp:4` | Failure logs are not rate-limited; the library includes an app header for pin numbers | Confirmed |
-
-**Dead code:** `mutex()` and `deinit()`.
 
 ## Documents
 

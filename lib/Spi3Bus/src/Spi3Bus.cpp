@@ -150,23 +150,9 @@ bool init() {
     return true;
 }
 
-void deinit() {
-    if (!g_ready) {
-        return;
-    }
-    spi_bus_free(SPI3_HOST);
-    if (g_mutex) {
-        vSemaphoreDelete(g_mutex);
-        g_mutex = nullptr;
-    }
-    g_ready = false;
-}
-
 bool isReady() { return g_ready; }
 
 spi_host_device_t host() { return SPI3_HOST; }
-
-SemaphoreHandle_t mutex() { return g_mutex; }
 
 void class1CriticalEnter() {
     if (g_class1.enter() && g_idle_events != nullptr) {
