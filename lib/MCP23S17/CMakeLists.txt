@@ -10,5 +10,5 @@ idf_component_register(
         esp_common
         log
         freertos
-        Spi3Bus
+        Class1Gate
 )

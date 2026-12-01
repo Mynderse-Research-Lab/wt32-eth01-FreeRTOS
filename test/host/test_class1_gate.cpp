@@ -1,14 +1,14 @@
-// Host tests for Spi3Bus Class 1 critical-section counter.
+// Host tests for the Class1Gate nesting counter.
 
 #include "unity.h"
 
-#include "Spi3BusCritical.h"
+#include "Class1GateCounter.h"
 
 void setUp(void) {}
 void tearDown(void) {}
 
 static void test_nested_enter_exit(void) {
-  spi3::Class1Critical c;
+  class1gate::Class1Critical c;
   TEST_ASSERT_FALSE(c.active());
   TEST_ASSERT_EQUAL_INT(0, c.load());
 
@@ -30,7 +30,7 @@ static void test_nested_enter_exit(void) {
 }
 
 static void test_underflow_clamped_to_zero(void) {
-  spi3::Class1Critical c;
+  class1gate::Class1Critical c;
   c.exit();
   TEST_ASSERT_EQUAL_INT(0, c.load());
   TEST_ASSERT_FALSE(c.active());
@@ -39,7 +39,7 @@ static void test_underflow_clamped_to_zero(void) {
 }
 
 static void test_reset_clears_active(void) {
-  spi3::Class1Critical c;
+  class1gate::Class1Critical c;
   c.enter();
   c.enter();
   c.reset();
@@ -50,7 +50,7 @@ static void test_reset_clears_active(void) {
 // enter()/exit() report idle<->active edges; the target signals the SPI3
 // "Class 1 idle" event exactly on the reported exit edge.
 static void test_transitions_reported_only_on_edges(void) {
-  spi3::Class1Critical c;
+  class1gate::Class1Critical c;
   TEST_ASSERT_TRUE(c.enter());   // idle -> active
   TEST_ASSERT_FALSE(c.enter());  // nested
   TEST_ASSERT_FALSE(c.exit());   // still active
@@ -59,7 +59,7 @@ static void test_transitions_reported_only_on_edges(void) {
 }
 
 static void test_unmatched_exit_reports_idle(void) {
-  spi3::Class1Critical c;
+  class1gate::Class1Critical c;
   // An unmatched exit must still report idle so waiters are never stranded.
   TEST_ASSERT_TRUE(c.exit());
   TEST_ASSERT_EQUAL_INT(0, c.load());

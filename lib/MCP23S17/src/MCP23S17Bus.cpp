@@ -10,7 +10,7 @@
 #include <string.h>
 #include "freertos/task.h"
 #include "esp_timer.h"
-#include "Spi3Bus.h"
+#include "Class1Gate.h"
 
 static constexpr TickType_t kMcpSpiLockTimeoutTicks = pdMS_TO_TICKS(8);
 static constexpr uint32_t kMcpClass1WaitMs = 8;
@@ -54,7 +54,7 @@ bool mcp23s17_lock(mcp23s17_handle_t handle) {
     // Block on the exit edge (no mutex held) instead of per-tick polling,
     // which aliased with the tick-aligned 2 ms exchange and timed out.
     for (int attempt = 0; attempt < kMcpClass1RetryAttempts; ++attempt) {
-        if (!spi3_wait_class1_idle(kMcpClass1WaitMs)) {
+        if (!class1_gate_wait_idle(kMcpClass1WaitMs)) {
             s_lock_fail = "Class 1 idle wait timeout";
             return false;
         }
@@ -62,7 +62,7 @@ bool mcp23s17_lock(mcp23s17_handle_t handle) {
             s_lock_fail = "mutex timeout";
             return false;
         }
-        if (!spi3_class1_critical_active()) {
+        if (!class1_gate_active()) {
             mcp23s17_note_holder(handle);
             return true;
         }

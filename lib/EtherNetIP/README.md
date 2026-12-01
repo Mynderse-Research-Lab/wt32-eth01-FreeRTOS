@@ -27,7 +27,7 @@ Runs on the gantry. G-A14, G-B5, G-B8, G-B9, G-B16, G-B17 and G-B19 are open.
 
 ## Dependencies
 
-`W5500`, `Spi3Bus`, and ESP-IDF `esp_driver_gpio`, `esp_netif`, `esp_timer`,
+`W5500`, `Class1Gate`, and ESP-IDF `esp_driver_gpio`, `esp_netif`, `esp_timer`,
 `log`, `freertos`, `lwip` (the HCS01 COMWS client). The component
 `CMakeLists.txt` is the full list.
 

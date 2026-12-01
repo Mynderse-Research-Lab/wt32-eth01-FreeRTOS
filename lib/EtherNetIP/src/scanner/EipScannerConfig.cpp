@@ -24,7 +24,7 @@
 #include "W5500DeferredLog.h"
 #include "W5500Diag.h"
 #include "W5500Socket.h"
-#include "Spi3Bus.h"
+#include "Class1Gate.h"
 
 #include "esp_log.h"
 #include "esp_system.h"
@@ -115,11 +115,11 @@ ScannerConfig makeThetaConfig() {
     while (ctx->link->isUp()) {
       const int64_t t0 = class1NowUs();
       Bytes input;
-      spi3_class1_critical_enter();
+      class1_gate_enter();
       (void)ctx->chip->acquireBus();
       const bool ok = scanner.exchangeOnce(recv_timeout_ms, input);
       ctx->chip->releaseBus();
-      spi3_class1_critical_exit();
+      class1_gate_exit();
       if (!ok) {
         ++input_miss_streak;
         ESP_LOGW(TAG, "Theta exchange miss #%lu",

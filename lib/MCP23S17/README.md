@@ -21,7 +21,7 @@ Runs on the gantry. G-D3 and G-D6 are open and concern this driver.
 ## Dependencies
 
 ESP-IDF `esp_driver_spi`, `esp_driver_gpio`, `esp_common`, `log`, `freertos`,
-and `Spi3Bus`.
+and `Class1Gate`.
 
 ## Consumers
 

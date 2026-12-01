@@ -502,13 +502,13 @@ target_include_directories(test_eip_scanner_policy PRIVATE
 target_link_libraries(test_eip_scanner_policy PRIVATE ethernet_ip unity)
 add_test(NAME test_eip_scanner_policy COMMAND test_eip_scanner_policy)
 
-# Spi3Bus Class 1 critical counter (header-only)
-add_executable(test_spi3_critical "test_spi3_critical.cpp")
-target_include_directories(test_spi3_critical PRIVATE
-    "${REPO_ROOT}/lib/Spi3Bus/src"
+# Class1Gate nesting counter (header-only)
+add_executable(test_class1_gate "test_class1_gate.cpp")
+target_include_directories(test_class1_gate PRIVATE
+    "${REPO_ROOT}/lib/Class1Gate/src"
 )
-target_link_libraries(test_spi3_critical PRIVATE unity)
-add_test(NAME test_spi3_critical COMMAND test_spi3_critical)
+target_link_libraries(test_class1_gate PRIVATE unity)
+add_test(NAME test_class1_gate COMMAND test_class1_gate)
 
 # EipSocketW5500 over the same mock HAL as the W5500 socket fast-path tests
 add_executable(test_eip_socket_w5500

@@ -1,11 +1,10 @@
 #include "Spi3Bus.h"
-#include "Spi3BusCritical.h"
+#include "Class1Gate.h"
 
 #include "gantry_app_constants.h"
 #include "driver/gpio.h"
 #include "esp_log.h"
 #include "freertos/FreeRTOS.h"
-#include "freertos/event_groups.h"
 #include "freertos/task.h"
 
 namespace spi3 {
@@ -14,55 +13,12 @@ namespace {
 const char* TAG = "Spi3Bus";
 SemaphoreHandle_t g_mutex = nullptr;
 bool g_ready = false;
-Class1Critical g_class1;
-
-// "Class 1 idle" event bit, set on the last exit and cleared on the first
-// enter. Polling active() once per tick aliased with the tick-aligned 2 ms
-// exchange: when an exchange ran past 1 ms the waiter saw "active" at every
-// tick boundary and timed out after 8 ms although SPI was mostly free.
-constexpr EventBits_t kClass1IdleBit = BIT0;
-StaticEventGroup_t g_idle_events_buf;
-EventGroupHandle_t g_idle_events = nullptr;
 
 // Total budget for Class 1 to go idle before an SPI3 access gives up.
 constexpr uint32_t kClass1WaitMs = 8;
 // Re-checks if Class 1 re-entered between our wake-up and taking the mutex.
 constexpr int kClass1RetryAttempts = 4;
 constexpr uint32_t kMutexTimeoutMs = 50;
-
-esp_err_t waitClass1Clear(TickType_t timeout_ticks) {
-    if (!g_class1.active()) {
-        return ESP_OK;
-    }
-    const TickType_t start = xTaskGetTickCount();
-    while (true) {
-        const TickType_t elapsed = xTaskGetTickCount() - start;
-        if (elapsed >= timeout_ticks) {
-            return g_class1.active() ? ESP_ERR_TIMEOUT : ESP_OK;
-        }
-        if (g_idle_events == nullptr) {
-            vTaskDelay(1);  // init() not run yet: old polling fallback
-        } else {
-            const EventBits_t bits = xEventGroupWaitBits(
-                g_idle_events, kClass1IdleBit, pdFALSE, pdTRUE, timeout_ticks - elapsed);
-            if (!g_class1.active()) {
-                return ESP_OK;
-            }
-            if ((bits & kClass1IdleBit) != 0) {
-                // Bit left set by an exit that raced a new enter. Clear it, then
-                // re-check so a real exit landing in between is not lost.
-                xEventGroupClearBits(g_idle_events, kClass1IdleBit);
-                if (!g_class1.active()) {
-                    xEventGroupSetBits(g_idle_events, kClass1IdleBit);
-                    return ESP_OK;
-                }
-            }
-        }
-        if (!g_class1.active()) {
-            return ESP_OK;
-        }
-    }
-}
 
 esp_err_t withLocked(const std::function<esp_err_t()>& fn) {
     if (!g_ready || g_mutex == nullptr) {
@@ -73,14 +29,14 @@ esp_err_t withLocked(const std::function<esp_err_t()>& fn) {
     for (int attempt = 0; attempt < kClass1RetryAttempts; ++attempt) {
         const TickType_t elapsed = xTaskGetTickCount() - start;
         const TickType_t remaining = (elapsed < budget) ? (budget - elapsed) : 0;
-        if (waitClass1Clear(remaining) != ESP_OK) {
+        if (!class1gate::waitIdleTicks(remaining)) {
             break;
         }
         if (xSemaphoreTake(g_mutex, pdMS_TO_TICKS(kMutexTimeoutMs)) != pdTRUE) {
             ESP_LOGE(TAG, "SPI3 mutex timeout");
             return ESP_ERR_TIMEOUT;
         }
-        if (!g_class1.active()) {
+        if (!class1gate::active()) {
             const esp_err_t err = fn();
             xSemaphoreGive(g_mutex);
             return err;
@@ -104,13 +60,7 @@ bool init() {
         ESP_LOGE(TAG, "mutex create failed");
         return false;
     }
-    if (g_idle_events == nullptr) {
-        // Static storage: never freed, so enter/exit may signal it at any time.
-        g_idle_events = xEventGroupCreateStatic(&g_idle_events_buf);
-        if (!g_class1.active()) {
-            xEventGroupSetBits(g_idle_events, kClass1IdleBit);
-        }
-    }
+    class1gate::init();
 
     gpio_config_t cs_cfg = {};
     cs_cfg.pin_bit_mask = (1ULL << SPI3_CS_MCP_GPIO);
@@ -154,33 +104,8 @@ bool isReady() { return g_ready; }
 
 spi_host_device_t host() { return SPI3_HOST; }
 
-void class1CriticalEnter() {
-    if (g_class1.enter() && g_idle_events != nullptr) {
-        xEventGroupClearBits(g_idle_events, kClass1IdleBit);
-    }
-}
-
-void class1CriticalExit() {
-    if (g_class1.exit() && g_idle_events != nullptr) {
-        xEventGroupSetBits(g_idle_events, kClass1IdleBit);
-    }
-}
-
-bool class1CriticalActive() { return g_class1.active(); }
-
-bool waitClass1Idle(uint32_t timeout_ms) {
-    return waitClass1Clear(pdMS_TO_TICKS(timeout_ms)) == ESP_OK;
-}
-
 esp_err_t withMcp(const std::function<esp_err_t()>& fn) { return withLocked(fn); }
 
 esp_err_t withTft(const std::function<esp_err_t()>& fn) { return withLocked(fn); }
 
 }  // namespace spi3
-
-extern "C" void spi3_class1_critical_enter(void) { spi3::class1CriticalEnter(); }
-extern "C" void spi3_class1_critical_exit(void) { spi3::class1CriticalExit(); }
-extern "C" bool spi3_class1_critical_active(void) { return spi3::class1CriticalActive(); }
-extern "C" bool spi3_wait_class1_idle(uint32_t timeout_ms) {
-    return spi3::waitClass1Idle(timeout_ms);
-}

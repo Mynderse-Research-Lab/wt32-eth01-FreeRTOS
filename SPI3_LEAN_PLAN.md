@@ -103,6 +103,8 @@ batches while the TFT's chip select is low
 ([St7789Driver.cpp:255](/lib/SpiDisplay/src/driver/St7789Driver.cpp#L255)). One
 commit each, in this order.
 
+**Status:** step 5 done.
+
 5.  Add `Class1Gate`; the scanner and Spi3Bus use it.
 6.  Hand MCP23S17 its bus guard at init; remove its `spi3_*` calls, its bus
     setup and `skip_bus_init`.

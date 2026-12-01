@@ -60,11 +60,10 @@ recover), `kInputMiss` (soft retry).
 
 ## Locks the Class 1 path takes
 
-The W5500 bus mutex, the SPI3 Class 1 critical section
-(`spi3_class1_critical_enter` in `EipScannerTask.cpp`), and the process-image
-mutex inside `sendAxisOutput` / `applyFeedback`. The process-image mutex is also
-taken from `Gantry` on other tasks. G-B17. Socket logs inside `exchangeOnce` are
-G-B16.
+The W5500 bus mutex, the Class 1 gate (`class1_gate_enter` in
+`EipScannerTask.cpp`, Class1Gate), and the process-image mutex inside
+`sendAxisOutput` / `applyFeedback`. The process-image mutex is also taken from
+`Gantry` on other tasks. G-B17. Socket logs inside `exchangeOnce` are G-B16.
 
 ## AppConfig
 

@@ -9,7 +9,7 @@
 #include "AppConfig.h"
 #include "CellNetL2.h"
 #include "GantryControlPeriod.h"
-#include "Spi3Bus.h"
+#include "Class1Gate.h"
 #include "SpiDisplay.h"
 #include "UiManager.h"
 #include "esp_log.h"
@@ -63,7 +63,7 @@ void tftUiTask(void* param) {
 
     while (1) {
         // Skip SPI3 while Class 1 critical — brief miss OK at 100 Hz input rate.
-        if (!spi3_class1_critical_active()) {
+        if (!class1_gate_active()) {
             uint8_t port_b = gpio_expander_read_port_b();
             const TickType_t now = xTaskGetTickCount();
             const bool draw_due = (now - lastDrawTime) >= drawInterval;

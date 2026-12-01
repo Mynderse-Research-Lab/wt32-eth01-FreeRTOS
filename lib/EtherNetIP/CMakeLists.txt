@@ -44,7 +44,7 @@ idf_component_register(
         lwip
         esp_netif
         W5500
-        Spi3Bus
+        Class1Gate
         esp_driver_gpio
         freertos
         log

@@ -20,7 +20,8 @@ firmware finds them through `EXTRA_COMPONENT_DIRS` in `idf/CMakeLists.txt`, and
 |  | [EthernetLink](EthernetLink/README.md) | LAN8720 bring-up, static IP or DHCP, link events |
 | Drivers | [W5500](W5500/README.md) | W5500 on SPI2: init, recovery, hardware sockets, the bus mutex |
 |  | [MCP23S17](MCP23S17/README.md) | MCP23S17 SPI GPIO expander driver |
-|  | [Spi3Bus](Spi3Bus/README.md) | Owns SPI3 (MCP23S17 and TFT) and the Class 1 critical section |
+|  | [Spi3Bus](Spi3Bus/README.md) | Owns SPI3 (MCP23S17 and TFT); its users wait on Class1Gate |
+|  | [Class1Gate](Class1Gate/README.md) | The Class 1 exchange flag and the wait for it to clear |
 | Services | [AppConfig](AppConfig/README.md) | Stored runtime parameters: one NVS set, the schema, `cfg` and TFT access |
 |  | [GpioExpander](GpioExpander/README.md) | Field I/O, gripper valve, encoder, TFT lines and W5500 reset on the MCP23S17 |
 |  | [SpiDisplay](SpiDisplay/README.md) | ST7789 TFT and its menu |

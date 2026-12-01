@@ -71,6 +71,7 @@ idf_component_register(
         EtherNetIP
         MCP23S17
         Spi3Bus
+        Class1Gate
         SpiDisplay
         AppConfig
         BootLogRing

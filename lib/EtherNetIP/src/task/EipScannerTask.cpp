@@ -20,7 +20,7 @@
 #include "W5500DeferredLog.h"
 #include "W5500Diag.h"
 #include "W5500Socket.h"
-#include "Spi3Bus.h"
+#include "Class1Gate.h"
 
 #include "esp_log.h"
 #include "esp_system.h"
@@ -170,11 +170,11 @@ void multiAxisCyclic(ScannerTaskCtx* ctx, EipMultiScanner& scanner,
       noteLoopGap(t0, prev_t0, prev_t1, prev_t2, scanner.lastOtSendUs(),
                   scanner.lastDrainUs());
       scopeMark(1);
-      spi3_class1_critical_enter();
+      class1_gate_enter();
       (void)ctx->chip->acquireBus();
       const ExchangeStatus st = scanner.exchangeOnce(0);
       ctx->chip->releaseBus();
-      spi3_class1_critical_exit();
+      class1_gate_exit();
       scopeMark(0);
       const int64_t t1 = class1NowUs();
       // Queued Class 1 events are printed by class1LogTask (core 0): a log

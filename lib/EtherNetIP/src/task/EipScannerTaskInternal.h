@@ -28,7 +28,6 @@
 #include "W5500DeferredLog.h"
 #include "W5500Diag.h"
 #include "W5500Socket.h"
-#include "Spi3Bus.h"
 
 #include "esp_log.h"
 #include "esp_system.h"

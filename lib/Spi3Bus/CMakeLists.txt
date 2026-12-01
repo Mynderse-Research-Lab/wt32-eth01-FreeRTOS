@@ -9,4 +9,5 @@ idf_component_register(
         esp_driver_gpio
         log
         freertos
+        Class1Gate
 )

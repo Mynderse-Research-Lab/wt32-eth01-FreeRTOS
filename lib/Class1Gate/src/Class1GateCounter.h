@@ -1,12 +1,12 @@
 /**
- * @file Spi3BusCritical.h
- * @brief Class 1 SPI critical-section counter (host-testable, no FreeRTOS).
+ * @file Class1GateCounter.h
+ * @brief Class 1 nesting counter behind Class1Gate (host-testable, no FreeRTOS).
  */
 #pragma once
 
 #include <atomic>
 
-namespace spi3 {
+namespace class1gate {
 
 class Class1Critical {
 public:
@@ -38,4 +38,4 @@ private:
     std::atomic<int> count_{0};
 };
 
-}  // namespace spi3
+}  // namespace class1gate

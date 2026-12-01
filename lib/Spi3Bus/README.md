@@ -17,19 +17,19 @@ Runs on the gantry. G-D3 and G-D6 are open and concern this bus.
 
 ## Dependencies
 
-ESP-IDF `esp_driver_spi`, `esp_driver_gpio`, `log` and `freertos`. Pin numbers
-and clock rates come from `include/gantry_app_constants.h`.
+`Class1Gate`, and ESP-IDF `esp_driver_spi`, `esp_driver_gpio`, `log` and
+`freertos`. Pin numbers and clock rates come from
+`include/gantry_app_constants.h`.
 
 ## Consumers
 
 `bootInitIo` calls `spi3::init`. `MCP23S17` and `SpiDisplay` take the bus. The
-EtherNet/IP scanner calls `spi3_class1_critical_enter` and
-`spi3_class1_critical_exit` around a Class 1 exchange.
+Class 1 flag that SPI3 users wait on is in Class1Gate.
 
 ## Build and test
 
-Registered from `idf/CMakeLists.txt`. Host test: `test_spi3_critical` (the
-critical-section counter). The SPI driver itself is not host-tested.
+Registered from `idf/CMakeLists.txt`. Not host-tested; the Class 1 counter's
+test is `test_class1_gate` in Class1Gate.
 
 ## Open items
 
