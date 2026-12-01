@@ -116,11 +116,9 @@ void bootInitIo() {
         } else {
             display::SpiDisplayConfig dispCfg = {};
             dispCfg.mcp = gpio_expander_get_mcp_handle();
-            dispCfg.mcp_cs_pin = -1; // Shared hardware CS via ESP32 GPIO2
             dispCfg.esp_cs_pin = SPI3_CS_TFT_GPIO;
             dispCfg.mcp_dc_pin = MCP_TFT_DC;
             dispCfg.mcp_res_pin = MCP_TFT_RES;
-            dispCfg.mcp_blk_pin = -1; // Moved to ESP32 for native PWM
             dispCfg.esp_blk_pin = TFT_BLK_GPIO;
             dispCfg.clock_hz = SPI3_TFT_CLOCK_HZ;
             // disp_tft_en=0: Class 1 dropout experiment - no TFT traffic on

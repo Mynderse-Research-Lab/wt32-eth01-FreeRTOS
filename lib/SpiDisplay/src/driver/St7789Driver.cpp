@@ -46,16 +46,12 @@ St7789Driver::~St7789Driver() {
 void St7789Driver::assertCs() {
     if (cfg_.esp_cs_pin >= 0) {
         gpio_set_level(static_cast<gpio_num_t>(cfg_.esp_cs_pin), 0);
-    } else if (cfg_.mcp && cfg_.mcp_cs_pin >= 0) {
-        mcp23s17_write_pin(cfg_.mcp, static_cast<mcp23s17_pin_t>(cfg_.mcp_cs_pin), 0);
     }
 }
 
 void St7789Driver::deassertCs() {
     if (cfg_.esp_cs_pin >= 0) {
         gpio_set_level(static_cast<gpio_num_t>(cfg_.esp_cs_pin), 1);
-    } else if (cfg_.mcp && cfg_.mcp_cs_pin >= 0) {
-        mcp23s17_write_pin(cfg_.mcp, static_cast<mcp23s17_pin_t>(cfg_.mcp_cs_pin), 1);
     }
 }
 
@@ -101,7 +97,7 @@ bool St7789Driver::init(const SpiDisplayConfig& cfg) {
     cfg_ = cfg;
     ready_ = false;
 
-    if (!spi3::isReady() || cfg_.mcp == nullptr || (cfg_.mcp_cs_pin < 0 && cfg_.esp_cs_pin < 0)) {
+    if (!spi3::isReady() || cfg_.mcp == nullptr || cfg_.esp_cs_pin < 0) {
         ESP_LOGE(TAG, "Cannot init ST7789: SPI3 or CS pin not configured");
         return false;
     }
@@ -114,7 +110,7 @@ bool St7789Driver::init(const SpiDisplayConfig& cfg) {
     spi_device_interface_config_t dev_cfg = {};
     dev_cfg.clock_speed_hz = cfg_.clock_hz > 0 ? cfg_.clock_hz : 20000000;
     dev_cfg.mode = 0;
-    dev_cfg.spics_io_num = -1; // Software CS via MCP23S17 or direct GPIO
+    dev_cfg.spics_io_num = -1; // the driver sets esp_cs_pin itself
     dev_cfg.queue_size = 1;
     dev_cfg.flags = SPI_DEVICE_NO_DUMMY;
 

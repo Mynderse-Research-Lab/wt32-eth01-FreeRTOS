@@ -120,8 +120,7 @@ items. Not re-checked since; confirm against the code before acting.
 | D8 | docs | `UiManager.cpp:142-143` | The About screen hard-codes "ESP32-WROVER / Rev 3" and "v1.0.0 (Production)" | Confirmed; module name Suggested |
 
 **Dead code:** `UiManager::getDriver`, `UiEditor::getCurrentParamKey` and
-`getPasswordResult`, the MCP software-PWM backlight branch, and the two inverted
-orientations.
+`getPasswordResult`, and the two inverted orientations.
 
 ## Documents
 

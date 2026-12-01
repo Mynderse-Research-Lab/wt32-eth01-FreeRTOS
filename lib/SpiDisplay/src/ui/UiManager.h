@@ -54,10 +54,7 @@ private:
     bool initialized_{false};
     DashboardTelemetry last_telem_{};
 
-    mcp23s17_handle_t mcp_{nullptr};
-    int mcp_blk_pin_{-1};
     int esp_blk_pin_{-1};
-    uint8_t pwm_cycle_{0};
     uint32_t last_activity_s_{0};
     int32_t prev_orient_{-1};
 };

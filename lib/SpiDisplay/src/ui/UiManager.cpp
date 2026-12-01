@@ -20,8 +20,6 @@ UiManager::UiManager()
       reboot_prompt_(driver_) {}
 
 bool UiManager::init(const SpiDisplayConfig& cfg) {
-    mcp_ = cfg.mcp;
-    mcp_blk_pin_ = cfg.mcp_blk_pin;
     esp_blk_pin_ = cfg.esp_blk_pin;
 
     if (esp_blk_pin_ >= 0) {
@@ -76,12 +74,6 @@ void UiManager::applyBacklight(uint32_t uptime_s) {
         uint32_t duty = (target_brightness * 255) / 100;
         ledc_set_duty(LEDC_LOW_SPEED_MODE, LEDC_CHANNEL_0, duty);
         ledc_update_duty(LEDC_LOW_SPEED_MODE, LEDC_CHANNEL_0);
-    } else if (mcp_ && mcp_blk_pin_ >= 0) {
-        // 10-step software PWM (carrier tracks input poll rate when used)
-        pwm_cycle_ = (pwm_cycle_ + 1) % 10;
-        int active_threshold = (target_brightness + 5) / 10; // 0..10
-        uint8_t blk_val = (pwm_cycle_ < active_threshold) ? 1 : 0;
-        mcp23s17_write_pin(mcp_, static_cast<mcp23s17_pin_t>(mcp_blk_pin_), blk_val);
     }
 }
 
