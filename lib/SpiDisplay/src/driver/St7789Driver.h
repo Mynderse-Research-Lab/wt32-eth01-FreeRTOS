@@ -2,6 +2,7 @@
 #define ST7789_DRIVER_H
 
 #include "SpiDisplay.h"
+#include "driver/spi_master.h"
 #include <cstdint>
 #include <cstddef>
 

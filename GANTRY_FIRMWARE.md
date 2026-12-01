@@ -51,7 +51,8 @@ in [`src/main/main_init_io.cpp`](src/main/main_init_io.cpp),
 [`src/main/main_tasks.cpp`](src/main/main_tasks.cpp) and
 [`src/main/main_init_net.cpp`](src/main/main_init_net.cpp):
 
-1.  **SPI3 + MCP** — bus init, Field/UI/TFT CS/W5500 RST; optional TFT stub.
+1.  **SPI3 + MCP** — bus init, Field/UI/TFT CS/W5500 RST; then the TFT UI
+    (`UiManager::init`) unless `disp_tft_en` is 0.
 2.  **W5500** — `w5500.init(...)` with MCP-driven RST (static; must outlive the
     scanner).
 3.  **Process images** — `eipImageX` / `eipImageZ` / `eipImageTheta`.

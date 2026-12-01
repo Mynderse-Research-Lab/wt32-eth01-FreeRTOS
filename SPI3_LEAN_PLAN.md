@@ -73,8 +73,8 @@ SpiDisplay ────> GpioExpander (TFT DC and reset)
 
 One commit each. No change to Class 1 code.
 
-1.  Delete the `SpiDisplay` class; move `SpiDisplayConfig` next to
-    `St7789Driver`. Update the "optional TFT stub" line in
+1.  Delete the `SpiDisplay` class; `SpiDisplay.h` keeps only `SpiDisplayConfig`.
+    Update the "optional TFT stub" line in
     [GANTRY_FIRMWARE.md](GANTRY_FIRMWARE.md) and the SpiDisplay docs.
 2.  Remove the `mcp_cs_pin` and `mcp_blk_pin` options and their branches in
     `St7789Driver` and `UiManager`; fix the GPIO2 comment.

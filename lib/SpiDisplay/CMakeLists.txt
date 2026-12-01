@@ -1,6 +1,5 @@
 idf_component_register(
     SRCS
-        "src/SpiDisplay.cpp"
         "src/driver/St7789Driver.cpp"
         "src/driver/TftFont.cpp"
         "src/ui/UiInput.cpp"

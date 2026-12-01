@@ -2,15 +2,16 @@
 #define SPI_DISPLAY_H
 
 #include "MCP23S17.h"
-#include "driver/spi_master.h"
 
 #include <cstdint>
 
 /**
  * @file SpiDisplay.h
- * @brief Minimal SPI TFT stub on shared SPI3 (MCP CS/DC/RES/BLK).
+ * @brief Settings for the ST7789 TFT on the shared SPI3.
  *
- * TFT CS is an MCP GPIO (software CS). ESP SPI device uses spics_io_num=-1.
+ * The driver sets the TFT chip select itself on an ESP GPIO (the SPI device
+ * has spics_io_num = -1). DC and reset are MCP23S17 pins; the backlight is
+ * PWM on an ESP GPIO.
  */
 
 namespace display {
@@ -24,23 +25,6 @@ struct SpiDisplayConfig {
     int mcp_blk_pin = -1; // Unused if esp_blk_pin is set
     int esp_blk_pin = -1; // Native ESP GPIO for backlight PWM
     uint32_t clock_hz = 20000000;
-};
-
-class SpiDisplay {
- public:
-    SpiDisplay() = default;
-
-    bool begin(const SpiDisplayConfig& cfg);
-    bool isReady() const { return ready_; }
-
-    bool refreshStub();
-
-    const SpiDisplayConfig& config() const { return cfg_; }
-
- private:
-    SpiDisplayConfig cfg_{};
-    spi_device_handle_t tft_dev_ = nullptr;
-    bool ready_ = false;
 };
 
 }  // namespace display

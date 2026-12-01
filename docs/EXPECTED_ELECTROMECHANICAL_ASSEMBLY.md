@@ -281,7 +281,7 @@ during exchange). See [`pinout.csv`](/pinout.csv).
 2.  `field_dout 0 1` / `field_dout 0 0` — DOUT0 toggles; all DOUT boot LOW.
 3.  `field_din` — DIN and encoder A/B/PUSH/KO respond; TFT CS (GPIO32) high
     idle; W5500_RST high idle.
-4.  Confirm TFT CS not stuck low after display stub; W5500 Class 1 still
+4.  Confirm TFT CS not stuck low after the TFT starts; W5500 Class 1 still
     healthy.
 5.  UART0 console + IO0 boot unchanged.
 
