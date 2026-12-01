@@ -25,7 +25,7 @@ ESP-IDF `freertos` only.
 
 -   The EtherNet/IP scanner enters and leaves around each exchange
     (`EipScannerTask.cpp`, `EipScannerConfig.cpp`).
--   Spi3Bus waits on it before taking the bus; `spi3::init` calls
+-   Spi3Arbiter waits on it before taking the bus; `spi3::init` calls
     `class1gate::init`.
 -   Boot hands `class1_gate_wait_idle` and `class1_gate_active` to the MCP23S17
     driver as its bus guard (`src/main/main_init_io.cpp`).

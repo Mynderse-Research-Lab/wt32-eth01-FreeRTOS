@@ -15,7 +15,7 @@ are chip pins. Any other pin is rejected.
 
 Matured. G-D3 and G-D6 do not concern this wrapper. G-D3 is the SPI3 priority
 ceiling for the MCP23S17 lock. G-D6 is the MCP23S17 driver (`MCP23S17.cpp`), the
-second SPI3 lock in `Spi3Bus`, and the console `mcp_reg` command.
+second SPI3 lock in `Spi3Arbiter`, and the console `mcp_reg` command.
 
 **Contact:** the Gantry team, Mynderse Research Lab.
 
@@ -38,7 +38,7 @@ Registered from `idf/CMakeLists.txt`. Host tests do not compile this file.
 
 ## Open items
 
-None for this wrapper. G-D3 and G-D6 stay on MCP23S17 and Spi3Bus.
+None for this wrapper. G-D3 and G-D6 stay on MCP23S17 and Spi3Arbiter.
 
 ## See also
 

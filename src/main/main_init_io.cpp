@@ -9,7 +9,7 @@
 #include "AppConfig.h"
 #include "EthernetLink.h"
 #include "MCP23S17.h"
-#include "Spi3Bus.h"
+#include "Spi3Arbiter.h"
 #include "Class1Gate.h"
 #include "SpiDisplay.h"
 #include "UiManager.h"

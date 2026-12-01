@@ -287,7 +287,7 @@ until the math document replaces it.
 
 SCHUNK KGG 100-80 pneumatic gripper, driven through an MCP23S17 output (PA0) and
 a relay-isolated 24 V valve, on SPI3 shared with the TFT. Air regulator at 6
-bar. Code: `lib/MCP23S17`, `lib/Spi3Bus`, `GantryEndEffector`.
+bar. Code: `lib/MCP23S17`, `lib/Spi3Arbiter`, `GantryEndEffector`.
 
 Two locks guard SPI3: the MCP23S17 mutex, whose waiters give up after 8 ms, and
 the SPI3 bus mutex, 50 ms. The gripper write, the inputs and the MCP23S17 health

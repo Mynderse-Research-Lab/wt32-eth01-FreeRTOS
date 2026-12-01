@@ -19,7 +19,7 @@ src/   main (boot, tasks) · console · pick_scheduler
  ├─ Gantry ─────────── motion API: paths, homing, gripper; Kinetix X/Z and HCS01 theta axes
  │   └─ EtherNetIP ─── Class 1 scanner, explicit messages ─── W5500 (SPI2) ─── drives
  ├─ CellNetL2 ──────── cell messages ─── EthernetLink (LAN8720) ─── cell switch
- ├─ GpioExpander ───── MCP23S17 ─── Spi3Bus (SPI3) ─── field I/O, gripper valve, encoder
+ ├─ GpioExpander ───── MCP23S17 ─── Spi3Arbiter (SPI3) ─── field I/O, gripper valve, encoder
  ├─ SpiDisplay ─────── TFT menu on SPI3
  ├─ AppConfig ──────── stored parameters
  ├─ GantryOta ──────── firmware updates

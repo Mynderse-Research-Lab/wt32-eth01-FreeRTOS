@@ -1,6 +1,6 @@
 #include "St7789Driver.h"
 #include "TftFont.h"
-#include "Spi3Bus.h"
+#include "Spi3Arbiter.h"
 
 #include "esp_log.h"
 #include "driver/gpio.h"
@@ -57,7 +57,7 @@ void St7789Driver::deassertCs() {
 
 void St7789Driver::writeCommand(uint8_t cmd) {
     if (!spi_dev_ || cfg_.mcp == nullptr) return;
-    (void)spi3::withTft([this, cmd]() -> esp_err_t {
+    (void)spi3::withBus([this, cmd]() -> esp_err_t {
         // DC = 0 (command)
         mcp23s17_write_pin(cfg_.mcp, static_cast<mcp23s17_pin_t>(cfg_.mcp_dc_pin), 0);
         assertCs();
@@ -78,7 +78,7 @@ void St7789Driver::writeDataByte(uint8_t data) {
 
 void St7789Driver::writeDataBytes(const uint8_t* data, size_t len) {
     if (!spi_dev_ || cfg_.mcp == nullptr || !data || len == 0) return;
-    (void)spi3::withTft([this, data, len]() -> esp_err_t {
+    (void)spi3::withBus([this, data, len]() -> esp_err_t {
         // DC = 1 (data)
         mcp23s17_write_pin(cfg_.mcp, static_cast<mcp23s17_pin_t>(cfg_.mcp_dc_pin), 1);
         assertCs();
@@ -122,12 +122,12 @@ bool St7789Driver::init(const SpiDisplayConfig& cfg) {
 
     // Hardware reset pulse via MCP23S17 RES pin
     if (cfg_.mcp_res_pin >= 0) {
-        (void)spi3::withMcp([this]() -> esp_err_t {
+        (void)spi3::withBus([this]() -> esp_err_t {
             mcp23s17_write_pin(cfg_.mcp, static_cast<mcp23s17_pin_t>(cfg_.mcp_res_pin), 0);
             return ESP_OK;
         });
         vTaskDelay(pdMS_TO_TICKS(20));
-        (void)spi3::withMcp([this]() -> esp_err_t {
+        (void)spi3::withBus([this]() -> esp_err_t {
             mcp23s17_write_pin(cfg_.mcp, static_cast<mcp23s17_pin_t>(cfg_.mcp_res_pin), 1);
             return ESP_OK;
         });
@@ -252,7 +252,7 @@ void St7789Driver::fillRect(int16_t x, int16_t y, int16_t w, int16_t h, uint16_t
         buf[i * 2 + 1] = lo;
     }
 
-    (void)spi3::withTft([this, &buf, total_pixels]() -> esp_err_t {
+    (void)spi3::withBus([this, &buf, total_pixels]() -> esp_err_t {
         // Assert DC = 1 (data), assert CS
         mcp23s17_write_pin(cfg_.mcp, static_cast<mcp23s17_pin_t>(cfg_.mcp_dc_pin), 1);
         assertCs();
@@ -341,7 +341,7 @@ void St7789Driver::drawChar(int16_t x, int16_t y, char c, uint16_t fg, uint16_t 
         }
     }
 
-    (void)spi3::withTft([this, &buf]() -> esp_err_t {
+    (void)spi3::withBus([this, &buf]() -> esp_err_t {
         mcp23s17_write_pin(cfg_.mcp, static_cast<mcp23s17_pin_t>(cfg_.mcp_dc_pin), 1);
         assertCs();
 
@@ -380,7 +380,7 @@ void St7789Driver::drawTextChunk(int16_t x, int16_t y, const char* str, int n, u
     }
 
     setAddrWindow(x, y, x + n * FONT_WIDTH - 1, y + FONT_HEIGHT - 1);
-    (void)spi3::withTft([this, idx]() -> esp_err_t {
+    (void)spi3::withBus([this, idx]() -> esp_err_t {
         mcp23s17_write_pin(cfg_.mcp, static_cast<mcp23s17_pin_t>(cfg_.mcp_dc_pin), 1);
         assertCs();
 

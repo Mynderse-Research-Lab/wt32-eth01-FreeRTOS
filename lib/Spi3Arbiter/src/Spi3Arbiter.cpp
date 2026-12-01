@@ -1,4 +1,4 @@
-#include "Spi3Bus.h"
+#include "Spi3Arbiter.h"
 #include "Class1Gate.h"
 
 #include "gantry_app_constants.h"
@@ -10,7 +10,7 @@
 namespace spi3 {
 namespace {
 
-const char* TAG = "Spi3Bus";
+const char* TAG = "Spi3Arbiter";
 SemaphoreHandle_t g_mutex = nullptr;
 bool g_ready = false;
 
@@ -104,8 +104,6 @@ bool isReady() { return g_ready; }
 
 spi_host_device_t host() { return SPI3_HOST; }
 
-esp_err_t withMcp(const std::function<esp_err_t()>& fn) { return withLocked(fn); }
-
-esp_err_t withTft(const std::function<esp_err_t()>& fn) { return withLocked(fn); }
+esp_err_t withBus(const std::function<esp_err_t()>& fn) { return withLocked(fn); }
 
 }  // namespace spi3

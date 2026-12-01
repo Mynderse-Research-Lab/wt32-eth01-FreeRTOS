@@ -51,10 +51,11 @@ TFT chip select is ESP GPIO32 (`SPI3_CS_TFT_GPIO`). Backlight PWM is GPIO17.
 
 ## Locks
 
-Drawing and DC/RES changes go through `spi3::withTft`, which takes the Spi3Bus
-mutex after Class 1 is idle, then the MCP mutex for DC and RES. A full-screen
-fill holds that path for the whole transfer. G-D3. Cost of the bus wait is the
-Spi3Bus budget (8 ms Class 1, 50 ms mutex) plus the SPI transfer itself.
+Drawing and DC/RES changes go through `spi3::withBus`, which takes the
+Spi3Arbiter mutex after Class 1 is idle, then the MCP mutex for DC and RES. A
+full-screen fill holds that path for the whole transfer. G-D3. Cost of the bus
+wait is the Spi3Arbiter budget (8 ms Class 1, 50 ms mutex) plus the SPI transfer
+itself.
 
 ## Actions
 
@@ -126,7 +127,8 @@ items. Not re-checked since; confirm against the code before acting.
 
 The task rates are in `tftUiTask` (`src/main/main_tasks.cpp`); the screens are
 `UiManager`, `UiMenu`, `UiEditor` and `UiRebootPrompt`. Open items: G-E6, G-E9,
-G-E10, G-F9 in `docs/OPEN_ITEMS.md`. Bus locking: `lib/Spi3Bus/REFERENCE.md`.
+G-E10, G-F9 in `docs/OPEN_ITEMS.md`. Bus locking:
+`lib/Spi3Arbiter/REFERENCE.md`.
 
 ## See also
 

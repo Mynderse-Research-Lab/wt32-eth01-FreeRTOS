@@ -81,7 +81,7 @@ field_dout_set(0, true);
 ## Documents
 
 The chip driver is `lib/MCP23S17`. G-D3 and G-D6 in `docs/OPEN_ITEMS.md` are
-about that driver and Spi3Bus.
+about that driver and Spi3Arbiter.
 
 ## See also
 

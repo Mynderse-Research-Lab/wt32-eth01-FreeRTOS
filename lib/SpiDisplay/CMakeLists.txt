@@ -16,7 +16,7 @@ idf_component_register(
         "${CMAKE_CURRENT_LIST_DIR}/../../include"
     REQUIRES
         AppConfig
-        Spi3Bus
+        Spi3Arbiter
         MCP23S17
         esp_driver_spi
         esp_driver_gpio

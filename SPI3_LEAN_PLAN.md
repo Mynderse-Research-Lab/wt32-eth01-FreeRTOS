@@ -17,18 +17,18 @@ v6.0). The code adds its own layers on top, and they overlap. Line numbers in
 this section are at `759a93f`, before stage 1:
 
 -   **Bus setup in two places.** `spi3::init()` sets up SPI3 and the MCP23S17
-    chip-select pin ([Spi3Bus.cpp:116](/lib/Spi3Bus/src/Spi3Bus.cpp#L116)); the
+    chip-select pin ([Spi3Bus.cpp:116](https://github.com/Mynderse-Research-Lab/wt32-eth01-FreeRTOS/blob/759a93f/lib/Spi3Bus/src/Spi3Bus.cpp#L116)); the
     MCP23S17 driver can set up the bus too
-    ([MCP23S17.cpp:42](/lib/MCP23S17/src/MCP23S17.cpp#L42)), switched off here
+    ([MCP23S17.cpp:42](https://github.com/Mynderse-Research-Lab/wt32-eth01-FreeRTOS/blob/759a93f/lib/MCP23S17/src/MCP23S17.cpp#L42)), switched off here
     with `skip_bus_init`.
 -   **The Class 1 wait in three places.** Spi3Bus's `withLocked`
-    ([Spi3Bus.cpp:67](/lib/Spi3Bus/src/Spi3Bus.cpp#L67)), the MCP23S17 lock
-    ([MCP23S17Bus.cpp:53](/lib/MCP23S17/src/MCP23S17Bus.cpp#L53)), which makes a
+    ([Spi3Bus.cpp:67](https://github.com/Mynderse-Research-Lab/wt32-eth01-FreeRTOS/blob/759a93f/lib/Spi3Bus/src/Spi3Bus.cpp#L67)), the MCP23S17 lock
+    ([MCP23S17Bus.cpp:53](https://github.com/Mynderse-Research-Lab/wt32-eth01-FreeRTOS/blob/759a93f/lib/MCP23S17/src/MCP23S17Bus.cpp#L53)), which makes a
     generic chip driver depend on Spi3Bus, and the TFT UI task
-    ([main_tasks.cpp:66](/src/main/main_tasks.cpp#L66)).
+    ([main_tasks.cpp:66](https://github.com/Mynderse-Research-Lab/wt32-eth01-FreeRTOS/blob/759a93f/src/main/main_tasks.cpp#L66)).
 -   **The Class 1 flag lives in Spi3Bus,** so EtherNetIP depends on an SPI3
     library
-    ([EipScannerTask.cpp:173](/lib/EtherNetIP/src/task/EipScannerTask.cpp#L173)).
+    ([EipScannerTask.cpp:173](https://github.com/Mynderse-Research-Lab/wt32-eth01-FreeRTOS/blob/759a93f/lib/EtherNetIP/src/task/EipScannerTask.cpp#L173)).
 -   **The display reaches past the pin map.** SpiDisplay sets the TFT's DC (PB5)
     and reset (PB6) with the raw MCP23S17 handle from
     `gpio_expander_get_mcp_handle`; every other expander pin goes through
@@ -36,10 +36,10 @@ this section are at `759a93f`, before stage 1:
 -   **Dead code.** The `SpiDisplay` class (`lib/SpiDisplay/src/SpiDisplay.cpp`,
     deleted in stage 1) registers a second TFT device and is never called; boot
     uses `UiManager` and `St7789Driver`
-    ([main_init_io.cpp:138](/src/main/main_init_io.cpp#L138)). The
+    ([main_init_io.cpp:138](https://github.com/Mynderse-Research-Lab/wt32-eth01-FreeRTOS/blob/759a93f/src/main/main_init_io.cpp#L138)). The
     expander-driven chip select and backlight branches are off (`mcp_cs_pin` and
     `mcp_blk_pin` are -1 at
-    [main_init_io.cpp:119](/src/main/main_init_io.cpp#L119)), and that line's
+    [main_init_io.cpp:119](https://github.com/Mynderse-Research-Lab/wt32-eth01-FreeRTOS/blob/759a93f/src/main/main_init_io.cpp#L119)), and that line's
     comment names GPIO2 for a chip select on GPIO 32. `spi3::mutex()` and
     `spi3::deinit()` have no callers.
 
@@ -103,7 +103,7 @@ batches while the TFT's chip select is low
 ([St7789Driver.cpp:255](/lib/SpiDisplay/src/driver/St7789Driver.cpp#L255)). One
 commit each, in this order.
 
-**Status:** steps 5 and 6 done.
+**Status:** steps 5 to 7 done.
 
 5.  Add `Class1Gate`; the scanner and Spi3Bus use it.
 6.  Hand MCP23S17 its bus guard at init (boot wires Class1Gate's wait, as the

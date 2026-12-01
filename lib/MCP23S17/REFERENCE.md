@@ -63,8 +63,8 @@ takes the mutex. On this board the guard is Class1Gate. The mutex is then held
 across `spi_device_polling_transmit`. That IDF call waits for the SPI bus lock
 with no timeout of ours. G-D3.
 
-The handle mutex and the Spi3Bus mutex are different locks. G-D6. See
-`lib/Spi3Bus/REFERENCE.md`.
+The handle mutex and the Spi3Arbiter mutex are different locks: the driver does
+not take the arbiter's window (G-D3, G-D6). See `lib/Spi3Arbiter/REFERENCE.md`.
 
 ## Cache
 
@@ -108,7 +108,7 @@ items. Not re-checked since; confirm against the code before acting.
 | # | Category | Location | Finding | Evidence |
 |---|---|---|---|---|
 | M7 | cleanup | `MCP23S17Bus.cpp:153-158` | Debug register writes bypass the caches, so writing IODIR or OLAT that way makes `verify_config` fail | Confirmed |
-| M8 | docs | `README.md`; `MCP23S17.h:48`; `Spi3Bus.h:13` | Stale channel map. The real map (`gantry_app_constants.h:44-71`): TFT CS on ESP GPIO32; PB0 KO, PB1 PUSH, PB2 ENC_B, PB3 ENC_A, PB4 BLK unused, PB5 DC, PB6 RES, PB7 W5500 RSTn. The header says the default clock is 10 MHz; the code uses 1 MHz. `set_pin_interrupt` is described as edge-triggered, but it sets INTCON (compare against DEFVAL) | Confirmed; interrupt semantics Suggested (MCP23S17 datasheet INTCON/DEFVAL) |
+| M8 | docs | `README.md`; `MCP23S17.h:48` | Stale channel map. The real map (`gantry_app_constants.h:44-71`): TFT CS on ESP GPIO32; PB0 KO, PB1 PUSH, PB2 ENC_B, PB3 ENC_A, PB4 BLK unused, PB5 DC, PB6 RES, PB7 W5500 RSTn. The header says the default clock is 10 MHz; the code uses 1 MHz. `set_pin_interrupt` is described as edge-triggered, but it sets INTCON (compare against DEFVAL) | Confirmed; interrupt semantics Suggested (MCP23S17 datasheet INTCON/DEFVAL) |
 
 **Dead code:** `mcp23s17_write_port`, `mcp23s17_set_pin_interrupt`, and the
 IPOL, INTF and INTCAP defines.

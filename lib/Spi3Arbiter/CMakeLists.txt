@@ -1,6 +1,6 @@
 idf_component_register(
     SRCS
-        "src/Spi3Bus.cpp"
+        "src/Spi3Arbiter.cpp"
     INCLUDE_DIRS
         "src"
         "${CMAKE_CURRENT_LIST_DIR}/../../include"

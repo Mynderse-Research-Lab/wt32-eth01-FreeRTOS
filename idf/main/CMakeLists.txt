@@ -70,7 +70,7 @@ idf_component_register(
         EthernetLink
         EtherNetIP
         MCP23S17
-        Spi3Bus
+        Spi3Arbiter
         Class1Gate
         SpiDisplay
         AppConfig
