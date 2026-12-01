@@ -13,7 +13,8 @@ and the ST7789 TFT, whose chip select (GPIO 32) the driver sets by hand.
 ESP-IDF's SPI master driver already shares one bus between devices: it queues
 the transfers of different devices, and `spi_device_acquire_bus` holds the bus
 for a sequence (`components/esp_driver_spi/include/driver/spi_master.h`, ESP-IDF
-v6.0). The code adds its own layers on top, and they overlap:
+v6.0). The code adds its own layers on top, and they overlap. Line numbers in
+this section are at `759a93f`, before stage 1:
 
 -   **Bus setup in two places.** `spi3::init()` sets up SPI3 and the MCP23S17
     chip-select pin ([Spi3Bus.cpp:116](/lib/Spi3Bus/src/Spi3Bus.cpp#L116)); the
@@ -32,9 +33,9 @@ v6.0). The code adds its own layers on top, and they overlap:
     and reset (PB6) with the raw MCP23S17 handle from
     `gpio_expander_get_mcp_handle`; every other expander pin goes through
     GpioExpander.
--   **Dead code.** The `SpiDisplay` class
-    ([SpiDisplay.cpp](/lib/SpiDisplay/src/SpiDisplay.cpp)) registers a second
-    TFT device and is never called; boot uses `UiManager` and `St7789Driver`
+-   **Dead code.** The `SpiDisplay` class (`lib/SpiDisplay/src/SpiDisplay.cpp`,
+    deleted in stage 1) registers a second TFT device and is never called; boot
+    uses `UiManager` and `St7789Driver`
     ([main_init_io.cpp:138](/src/main/main_init_io.cpp#L138)). The
     expander-driven chip select and backlight branches are off (`mcp_cs_pin` and
     `mcp_blk_pin` are -1 at
@@ -67,11 +68,15 @@ SpiDisplay ────> GpioExpander (TFT DC and reset)
     no bus setup.
 -   **`GpioExpander`**: this board's pin map, including the TFT's DC and reset.
 -   **`SpiDisplay`**: takes the arbiter's window for each TFT write and sets DC
-    through GpioExpander before the window opens.
+    through GpioExpander inside it, as today. Setting DC before the window opens
+    is part of G-D3.
 
 ## Stage 1: dead code
 
 One commit each. No change to Class 1 code.
+
+**Status:** steps 1 to 3 done (`a70445d`, `e0eeb3c`, `63c5ab2`). Step 4 waits
+for the PB4 decision, and the boot check on the cell is still open.
 
 1.  Delete the `SpiDisplay` class; `SpiDisplay.h` keeps only `SpiDisplayConfig`.
     Update the "optional TFT stub" line in
@@ -90,16 +95,22 @@ gripper working.
 
 ## Stage 2: one owner per job
 
-Goes with G-D3, which changes the same lock. One commit each, in this order.
+Stage 2 moves each job to one owner without changing behavior. The MCP23S17
+still waits only for Class 1, not for the TFT's window, and the TFT task keeps
+its own Class 1 skip. Changing either is G-D3's decision, made afterwards in one
+place: today an expander access from another task can land between two pixel
+batches while the TFT's chip select is low
+([St7789Driver.cpp:255](/lib/SpiDisplay/src/driver/St7789Driver.cpp#L255)). One
+commit each, in this order.
 
 5.  Add `Class1Gate`; the scanner and Spi3Bus use it.
 6.  Hand MCP23S17 its bus guard at init; remove its `spi3_*` calls, its bus
     setup and `skip_bus_init`.
 7.  Rename Spi3Bus to `Spi3Arbiter`; give it the one Class 1 wait and the
-    exclusive window; the TFT writes use the window, and the TFT task's own
-    Class 1 check goes.
-8.  Move the TFT's DC and reset into GpioExpander; remove
-    `gpio_expander_get_mcp_handle`.
+    exclusive window; the TFT writes use the window. The TFT task's own Class 1
+    skip stays until G-D3.
+8.  Move the TFT's DC and reset into GpioExpander; the display stops using
+    `gpio_expander_get_mcp_handle` (the console's register tools still need it).
 9.  Docs: `lib/README.md`, the READMEs and REFERENCEs of the libraries involved,
     the layer diagram in [GANTRY_FIRMWARE.md](GANTRY_FIRMWARE.md), and
     `docs/OPEN_ITEMS.md`.
