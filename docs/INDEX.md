@@ -24,6 +24,7 @@ reading path from the [README](/README.md).
 | [CellNet L2 wire guide](/lib/CellNetL2/CELL_NET_L2_COMMUNICATION_GUIDE.md) | Framing, payloads, receive rules |
 | [CellNet OTA protocol](/lib/CellNetL2/CELLNET_OTA_PROTOCOL.md) | Firmware updates over CellNet |
 | [Math relink inventory](/MATH_RELINK_INVENTORY.md) | Code that implements the system math |
+| [SPI3 lean-up plan](/SPI3_LEAN_PLAN.md) | Working plan for X-12 |
 
 ## Records and tools
 
