@@ -12,15 +12,16 @@ explains how they work together and documents the application code in `src/`.
 
 The WT32-ETH01 runs one ESP-IDF application. The code in `src/` (boot and tasks
 in `main/`, the test console in `console/`, the pick scheduler in
-`pick_scheduler/`) sits on thirteen libraries in `lib/`:
+`pick_scheduler/`) sits on fourteen libraries in `lib/`:
 
 ```text
 src/   main (boot, tasks) · console · pick_scheduler
  ├─ Gantry ─────────── motion API: paths, homing, gripper; Kinetix X/Z and HCS01 theta axes
  │   └─ EtherNetIP ─── Class 1 scanner, explicit messages ─── W5500 (SPI2) ─── drives
+ │       └─ Class1Gate ─ flags each Class 1 exchange; the SPI3 users wait on it
  ├─ CellNetL2 ──────── cell messages ─── EthernetLink (LAN8720) ─── cell switch
- ├─ GpioExpander ───── MCP23S17 ─── Spi3Arbiter (SPI3) ─── field I/O, gripper valve, encoder
- ├─ SpiDisplay ─────── TFT menu on SPI3
+ ├─ GpioExpander ───── MCP23S17 (SPI3) ─── field I/O, gripper valve, encoder, TFT DC and reset
+ ├─ SpiDisplay ─────── TFT menu ─── Spi3Arbiter (SPI3); DC and reset through GpioExpander
  ├─ AppConfig ──────── stored parameters
  ├─ GantryOta ──────── firmware updates
  └─ ThetaTrace, BootLogRing ─── diagnostics
