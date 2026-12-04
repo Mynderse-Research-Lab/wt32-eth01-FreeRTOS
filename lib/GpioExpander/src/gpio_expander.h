@@ -31,6 +31,12 @@ esp_err_t gpio_expander_write(int pin, uint8_t level);
 uint8_t gpio_expander_read(int pin);
 mcp23s17_handle_t gpio_expander_get_mcp_handle(void);
 uint8_t gpio_expander_read_port_b(void);
+/** True once gpio_expander_init has a chip handle. */
+bool gpio_expander_ready(void);
+/** TFT data/command line (MCP_TFT_DC): 0 command, 1 data. */
+esp_err_t gpio_expander_tft_dc_set(uint8_t level);
+/** TFT reset line (MCP_TFT_RES): 0 holds the panel in reset. */
+esp_err_t gpio_expander_tft_res_set(uint8_t level);
 /** Output latch bit of an MCP pin (what the chip holds as written). */
 esp_err_t gpio_expander_read_latch(int pin, uint8_t* level);
 /** MCP23S17 config read-back; ESP_ERR_INVALID_RESPONSE when it no longer matches. */

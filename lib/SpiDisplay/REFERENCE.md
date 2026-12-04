@@ -26,14 +26,15 @@ public:
 }
 ```
 
-`SpiDisplayConfig` (`SpiDisplay.h:18`) holds the MCP handle, the chip-select,
-DC, RES and backlight pins and the SPI clock. `DashboardTelemetry`
-(`UiDashboard.h:9`) is what the dashboard shows: positions, the homed and motion
-flags, the link state.
+`SpiDisplayConfig` (`SpiDisplay.h:17`) holds the chip-select and backlight
+pins and the SPI clock. DC and RES are set through `gpio_expander_tft_dc_set`
+and `gpio_expander_tft_res_set`; their pins are GpioExpander's.
+`DashboardTelemetry` (`UiDashboard.h:9`) is what the dashboard shows: positions,
+the homed and motion flags, the link state.
 
 ## Call contract
 
-`bootInitIo` calls `UiManager::init` once (`src/main/main_init_io.cpp:138`),
+`bootInitIo` calls `UiManager::init` once (`src/main/main_init_io.cpp:135`),
 unless `disp_tft_en` is 0. After that the task function `tftUiTask` (task
 `TftUiTask`, from `src/main/main_tasks.cpp:53`) is the only caller:
 
@@ -95,10 +96,7 @@ None. Parameter save and reboot rules for the console are in
 ```cpp
 // boot (src/main/main_init_io.cpp)
 display::SpiDisplayConfig cfg = {};
-cfg.mcp = gpio_expander_get_mcp_handle();
 cfg.esp_cs_pin = SPI3_CS_TFT_GPIO;
-cfg.mcp_dc_pin = MCP_TFT_DC;
-cfg.mcp_res_pin = MCP_TFT_RES;
 cfg.esp_blk_pin = TFT_BLK_GPIO;
 cfg.clock_hz = SPI3_TFT_CLOCK_HZ;
 display::UiManager::instance().init(cfg);
@@ -114,8 +112,8 @@ items. Not re-checked since; confirm against the code before acting.
 
 | # | Category | Location | Finding | Evidence |
 |---|---|---|---|---|
-| D3 | bug | `St7789Driver.cpp:64-66, 85-87, 259-261, 348-349, 387-388, 164-167` | Every driver write discards its result. A dropped command or DC change makes the panel read data as commands, or the reverse. `init()` reports success even when commands failed | Confirmed |
-| D4 | bug | `UiManager.cpp:54-58, 213-219`; `UiDashboard.cpp:49-63`; `UiEditor.cpp:93-173`; `St7789Driver.cpp:314-327` | Portrait orientation is selectable, but the layouts assume a 320 px width; characters at the right edge fall into a per-pixel path costing about 6 SPI3 lock cycles per pixel | Confirmed (layout); cost Suggested |
+| D3 | bug | `St7789Driver.cpp:65-67, 86-88, 258-260, 347-348, 386-387, 163-166` | Every driver write discards its result. A dropped command or DC change makes the panel read data as commands, or the reverse. `init()` reports success even when commands failed | Confirmed |
+| D4 | bug | `UiManager.cpp:54-58, 213-219`; `UiDashboard.cpp:49-63`; `UiEditor.cpp:93-173`; `St7789Driver.cpp:313-326` | Portrait orientation is selectable, but the layouts assume a 320 px width; characters at the right edge fall into a per-pixel path costing about 6 SPI3 lock cycles per pixel | Confirmed (layout); cost Suggested |
 | D5 | bug, UX | `UiEditor.cpp:15-16, 217-224, 259, 303` | The string editor cannot change length (`10.42.0.100` cannot become `10.42.0.50`); an empty string makes the cursor advance forever; characters outside its set become `1` | Confirmed |
 | D7 | cleanup | `UiManager.cpp:34, 40, 44, 77-78` | LEDC calls unchecked; deprecated `ledc_channel_config_t::intr_type` at line 40 | Confirmed |
 | D8 | docs | `UiManager.cpp:142-143` | The About screen hard-codes "ESP32-WROVER / Rev 3" and "v1.0.0 (Production)" | Confirmed; module name Suggested |

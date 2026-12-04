@@ -1,6 +1,7 @@
 #include "St7789Driver.h"
 #include "TftFont.h"
 #include "Spi3Arbiter.h"
+#include "gpio_expander.h"
 
 #include "esp_log.h"
 #include "driver/gpio.h"
@@ -56,10 +57,10 @@ void St7789Driver::deassertCs() {
 }
 
 void St7789Driver::writeCommand(uint8_t cmd) {
-    if (!spi_dev_ || cfg_.mcp == nullptr) return;
+    if (!spi_dev_ || !gpio_expander_ready()) return;
     (void)spi3::withBus([this, cmd]() -> esp_err_t {
         // DC = 0 (command)
-        mcp23s17_write_pin(cfg_.mcp, static_cast<mcp23s17_pin_t>(cfg_.mcp_dc_pin), 0);
+        gpio_expander_tft_dc_set(0);
         assertCs();
 
         spi_transaction_t t = {};
@@ -77,10 +78,10 @@ void St7789Driver::writeDataByte(uint8_t data) {
 }
 
 void St7789Driver::writeDataBytes(const uint8_t* data, size_t len) {
-    if (!spi_dev_ || cfg_.mcp == nullptr || !data || len == 0) return;
+    if (!spi_dev_ || !gpio_expander_ready() || !data || len == 0) return;
     (void)spi3::withBus([this, data, len]() -> esp_err_t {
         // DC = 1 (data)
-        mcp23s17_write_pin(cfg_.mcp, static_cast<mcp23s17_pin_t>(cfg_.mcp_dc_pin), 1);
+        gpio_expander_tft_dc_set(1);
         assertCs();
 
         spi_transaction_t t = {};
@@ -97,7 +98,7 @@ bool St7789Driver::init(const SpiDisplayConfig& cfg) {
     cfg_ = cfg;
     ready_ = false;
 
-    if (!spi3::isReady() || cfg_.mcp == nullptr || cfg_.esp_cs_pin < 0) {
+    if (!spi3::isReady() || !gpio_expander_ready() || cfg_.esp_cs_pin < 0) {
         ESP_LOGE(TAG, "Cannot init ST7789: SPI3 or CS pin not configured");
         return false;
     }
@@ -120,19 +121,17 @@ bool St7789Driver::init(const SpiDisplayConfig& cfg) {
         return false;
     }
 
-    // Hardware reset pulse via MCP23S17 RES pin
-    if (cfg_.mcp_res_pin >= 0) {
-        (void)spi3::withBus([this]() -> esp_err_t {
-            mcp23s17_write_pin(cfg_.mcp, static_cast<mcp23s17_pin_t>(cfg_.mcp_res_pin), 0);
-            return ESP_OK;
-        });
-        vTaskDelay(pdMS_TO_TICKS(20));
-        (void)spi3::withBus([this]() -> esp_err_t {
-            mcp23s17_write_pin(cfg_.mcp, static_cast<mcp23s17_pin_t>(cfg_.mcp_res_pin), 1);
-            return ESP_OK;
-        });
-        vTaskDelay(pdMS_TO_TICKS(120));
-    }
+    // Hardware reset pulse on the expander's TFT reset line
+    (void)spi3::withBus([]() -> esp_err_t {
+        gpio_expander_tft_res_set(0);
+        return ESP_OK;
+    });
+    vTaskDelay(pdMS_TO_TICKS(20));
+    (void)spi3::withBus([]() -> esp_err_t {
+        gpio_expander_tft_res_set(1);
+        return ESP_OK;
+    });
+    vTaskDelay(pdMS_TO_TICKS(120));
 
     // ST7789 initialization sequence
     writeCommand(ST7789_SWRESET);
@@ -254,7 +253,7 @@ void St7789Driver::fillRect(int16_t x, int16_t y, int16_t w, int16_t h, uint16_t
 
     (void)spi3::withBus([this, &buf, total_pixels]() -> esp_err_t {
         // Assert DC = 1 (data), assert CS
-        mcp23s17_write_pin(cfg_.mcp, static_cast<mcp23s17_pin_t>(cfg_.mcp_dc_pin), 1);
+        gpio_expander_tft_dc_set(1);
         assertCs();
 
         uint32_t remaining = total_pixels;
@@ -342,7 +341,7 @@ void St7789Driver::drawChar(int16_t x, int16_t y, char c, uint16_t fg, uint16_t 
     }
 
     (void)spi3::withBus([this, &buf]() -> esp_err_t {
-        mcp23s17_write_pin(cfg_.mcp, static_cast<mcp23s17_pin_t>(cfg_.mcp_dc_pin), 1);
+        gpio_expander_tft_dc_set(1);
         assertCs();
 
         spi_transaction_t t = {};
@@ -381,7 +380,7 @@ void St7789Driver::drawTextChunk(int16_t x, int16_t y, const char* str, int n, u
 
     setAddrWindow(x, y, x + n * FONT_WIDTH - 1, y + FONT_HEIGHT - 1);
     (void)spi3::withBus([this, idx]() -> esp_err_t {
-        mcp23s17_write_pin(cfg_.mcp, static_cast<mcp23s17_pin_t>(cfg_.mcp_dc_pin), 1);
+        gpio_expander_tft_dc_set(1);
         assertCs();
 
         spi_transaction_t t = {};

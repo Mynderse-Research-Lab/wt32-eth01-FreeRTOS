@@ -85,7 +85,7 @@ for the PB4 decision, and the boot check on the cell is still open.
     `St7789Driver` and `UiManager`; fix the GPIO2 comment.
 3.  Remove `spi3::mutex()` and `spi3::deinit()`.
 4.  PB4 (`MCP_TFT_BLK`), if decided: stop configuring it as an output
-    ([gpio_expander.c:123](/lib/GpioExpander/src/gpio_expander.c#L123)) and drop
+    ([gpio_expander.c:142](/lib/GpioExpander/src/gpio_expander.c#L142)) and drop
     it from the console's I/O report
     ([gantry_console_io.cpp:225](/src/console/system/gantry_console_io.cpp#L225)).
 
@@ -100,10 +100,10 @@ still waits only for Class 1, not for the TFT's window, and the TFT task keeps
 its own Class 1 skip. Changing either is G-D3's decision, made afterwards in one
 place: today an expander access from another task can land between two pixel
 batches while the TFT's chip select is low
-([St7789Driver.cpp:255](/lib/SpiDisplay/src/driver/St7789Driver.cpp#L255)). One
+([St7789Driver.cpp:254](/lib/SpiDisplay/src/driver/St7789Driver.cpp#L254)). One
 commit each, in this order.
 
-**Status:** steps 5 to 7 done.
+**Status:** steps 5 to 8 done.
 
 5.  Add `Class1Gate`; the scanner and Spi3Bus use it.
 6.  Hand MCP23S17 its bus guard at init (boot wires Class1Gate's wait, as the
@@ -128,7 +128,7 @@ lock failures than the G-D3 baseline.
 -   **G-D3:** the SPI3 priority ceiling, before stage 2.
 -   **PB4:** leave it unconfigured as a spare, or keep it as is (step 4).
 -   **`disp_tft_en`:** the TFT-off switch from the Class 1 dropout campaign
-    ([main_init_io.cpp:128](/src/main/main_init_io.cpp#L128)); removing it also
+    ([main_init_io.cpp:123](/src/main/main_init_io.cpp#L123)); removing it also
     removes a stored setting. Not in this plan unless decided.
 -   **TFT hardware chip select:** with `spics_io_num = 32`, ESP-IDF would keep
     each TFT transfer apart from the expander's, and only the DC step would need

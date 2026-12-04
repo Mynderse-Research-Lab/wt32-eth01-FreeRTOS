@@ -86,6 +86,25 @@ mcp23s17_handle_t gpio_expander_get_mcp_handle(void) {
     return g_mcp_handle;
 }
 
+bool gpio_expander_ready(void) {
+    return g_mcp_handle != NULL;
+}
+
+// No log on a missing chip: the TFT task calls these on every draw.
+esp_err_t gpio_expander_tft_dc_set(uint8_t level) {
+    if (g_mcp_handle == NULL) {
+        return ESP_ERR_INVALID_STATE;
+    }
+    return mcp23s17_write_pin(g_mcp_handle, (mcp23s17_pin_t)MCP_TFT_DC, level);
+}
+
+esp_err_t gpio_expander_tft_res_set(uint8_t level) {
+    if (g_mcp_handle == NULL) {
+        return ESP_ERR_INVALID_STATE;
+    }
+    return mcp23s17_write_pin(g_mcp_handle, (mcp23s17_pin_t)MCP_TFT_RES, level);
+}
+
 uint8_t gpio_expander_read_port_b(void) {
     if (g_mcp_handle == NULL) {
         return 0xFF;

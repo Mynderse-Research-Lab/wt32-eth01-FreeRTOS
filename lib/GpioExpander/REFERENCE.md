@@ -20,6 +20,9 @@ esp_err_t gpio_expander_write(int pin, uint8_t level);
 uint8_t gpio_expander_read(int pin);
 mcp23s17_handle_t gpio_expander_get_mcp_handle(void);
 uint8_t gpio_expander_read_port_b(void);
+bool gpio_expander_ready(void);
+esp_err_t gpio_expander_tft_dc_set(uint8_t level);
+esp_err_t gpio_expander_tft_res_set(uint8_t level);
 esp_err_t gpio_expander_read_latch(int pin, uint8_t* level);
 esp_err_t gpio_expander_verify(uint8_t* iocon, uint8_t* iodira, uint8_t* iodirb);
 esp_err_t gpio_expander_configure_field_and_ui(void);
@@ -44,6 +47,12 @@ or the chip is not initialised. Direction, pull-up, write, and latch calls
 return `ESP_ERR_INVALID_ARG` for a non-MCP pin (and a null latch pointer). They
 return `ESP_ERR_INVALID_STATE` when the chip is not initialised. Other
 `esp_err_t` values come from MCP23S17.
+
+`gpio_expander_ready` is true once `gpio_expander_init` has a chip handle.
+`gpio_expander_tft_dc_set` writes `MCP_TFT_DC` (PB5: 0 command, 1 data) and
+`gpio_expander_tft_res_set` writes `MCP_TFT_RES` (PB6: 0 holds reset). Both
+return `ESP_ERR_INVALID_STATE`, without a log, when the chip is not
+initialised. SpiDisplay calls them inside `spi3::withBus`.
 
 `gpio_expander_w5500_rst_set_level` drives PB7 low when `level` is 0 and
 releases it to the pull-up when `level` is non-zero. `ctx` is unused. Failures

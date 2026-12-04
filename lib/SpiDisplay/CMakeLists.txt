@@ -17,7 +17,7 @@ idf_component_register(
     REQUIRES
         AppConfig
         Spi3Arbiter
-        MCP23S17
+        GpioExpander
         esp_driver_spi
         esp_driver_gpio
         esp_driver_ledc

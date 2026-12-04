@@ -26,10 +26,10 @@ come from `include/gantry_app_constants.h`.
 
 ## Consumers
 
-`Gantry` (end effector and limit switches) requires this component. `bootInitIo`
-in `src/main/main_init_io.cpp` initialises it and passes the handle to the
-display; `app_main` calls `bootInitIo`. The test console and the pick scheduler
-call it from `src/`.
+`Gantry` (end effector and limit switches) requires this component.
+`SpiDisplay` sets the TFT's DC and reset lines through it. `bootInitIo` in
+`src/main/main_init_io.cpp` initialises it; `app_main` calls `bootInitIo`. The
+test console and the pick scheduler call it from `src/`.
 
 ## Build and test
 

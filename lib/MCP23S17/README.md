@@ -26,8 +26,10 @@ ESP-IDF `esp_driver_spi`, `esp_driver_gpio`, `esp_common`, `log` and `freertos`.
 ## Consumers
 
 `GpioExpander` is the field and UI wrapper (`gpio_expander_init`). `Gantry`
-drives the gripper through that wrapper. `SpiDisplay` reads port B for the
-encoder and buttons and writes DC and RES.
+drives the gripper and `SpiDisplay` sets the TFT's DC and RES through that
+wrapper. The TFT task reads port B (encoder and buttons) with
+`gpio_expander_read_port_b`. The console's `mcp_*` register commands take the
+raw handle from `gpio_expander_get_mcp_handle`.
 
 ## Build and test
 

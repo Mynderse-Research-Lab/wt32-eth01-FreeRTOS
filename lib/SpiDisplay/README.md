@@ -24,8 +24,8 @@ Runs on the gantry. G-E6, G-E9, G-E10 and G-F9 are open and concern this UI.
 
 ## Dependencies
 
-`AppConfig`, `Spi3Arbiter`, `MCP23S17`, and ESP-IDF `esp_driver_spi`,
-`esp_driver_gpio`, `esp_driver_ledc`, `log`, `freertos`.
+`AppConfig`, `Spi3Arbiter`, `GpioExpander` (TFT DC and reset), and ESP-IDF
+`esp_driver_spi`, `esp_driver_gpio`, `esp_driver_ledc`, `log`, `freertos`.
 
 ## Consumers
 
