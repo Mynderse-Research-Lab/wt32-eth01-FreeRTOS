@@ -9,6 +9,7 @@ reading path from the [README](/README.md).
 
 | Document | Covers |
 |----------|--------|
+| [Getting started](GETTING_STARTED.md) | Setting up a PC: tools, first build, the cell, flashing |
 | [Knowledge transfer](KNOWLEDGE_TRANSFER.md) | The cell, its subsystems, the working rules |
 | [Open items](OPEN_ITEMS.md) | Open items, blockers and decisions |
 | [Gantry hardware](EXPECTED_ELECTROMECHANICAL_ASSEMBLY.md) | Mechanics, drives, endstops, networks |
