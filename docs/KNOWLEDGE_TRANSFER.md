@@ -145,20 +145,9 @@ explains the isolation rule.
 
 ## 4. First-day setup
 
-Ask the project lead for credentials. **Do not put passwords in docs, scripts or
-commits.** Tools read `ADSB_DEV_PASS` and `PI_PASS` from the environment.
-
-| Step | Command or place | Done means |
-|------|------------------|------------|
-| Reach the cell | A cable into the cell switch. The Pi's DHCP leases `10.42.0.50` to `.80`; a static address goes outside that range | Toolbox opens at `http://10.42.0.1/dev` |
-| Build and test | The quick start in [CONTRIBUTING.md](/CONTRIBUTING.md) | Host tests pass and the image builds |
-| Read the rules | [Working rules](#machine-safety-and-working-rules) below, and [CONTRIBUTING.md](/CONTRIBUTING.md) | You know what not to do |
-| Read the live log | Toolbox log view, or `/dev/log` | You can see `pick actual` lines |
-
-**Windows gotchas:** a fresh host build directory needs `-G "MinGW Makefiles"`
-on the first `cmake`, otherwise CMake picks NMake and fails. A PowerShell
-`python` alias can break ESP-IDF's `export.ps1`; run `Remove-Item alias:python`
-first.
+Follow [Getting started](GETTING_STARTED.md): access and passwords, the tools,
+the first test run and build, reaching the cell and flashing. Then read the
+working rules below and [CONTRIBUTING.md](/CONTRIBUTING.md).
 
 ### Machine safety and working rules
 

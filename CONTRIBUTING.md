@@ -17,7 +17,7 @@ cmake -S test/host -B build/host
 cmake --build build/host
 ctest --test-dir build/host --output-on-failure
 
-# Firmware build (ESP-IDF v6.0 shell)
+# Firmware build (ESP-IDF v6.0 terminal; setup in docs/GETTING_STARTED.md)
 cd idf
 idf.py set-target esp32   # first time only
 idf.py build

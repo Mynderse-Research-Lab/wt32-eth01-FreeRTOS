@@ -10,6 +10,9 @@ switch.
 
 ## Read next
 
+New to the project? Set up your PC with
+[Getting started](docs/GETTING_STARTED.md) first, then read:
+
 1.  [Knowledge transfer](docs/KNOWLEDGE_TRANSFER.md): the cell, its subsystems,
     how they connect, and the working rules.
 2.  [Gantry firmware](GANTRY_FIRMWARE.md): how this firmware works: what runs,
