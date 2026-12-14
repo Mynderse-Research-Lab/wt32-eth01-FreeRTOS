@@ -133,7 +133,7 @@ DEFAULT_HOME_DECEL_RPM_PER_S = 15000.0
 SCRIPT_DIR = Path(__file__).resolve().parent
 REPO_ROOT = SCRIPT_DIR.parent
 DRIVE_CODES_CSV = REPO_ROOT / "driver_datasheets_and_calculations" / "2198-RD001_-en-p" / "2198-rd001_-en-p _ CODES.csv"
-DEFAULT_EDS_PATH = REPO_ROOT / "docs" / "captures" / "eds_kinetix5100.eds"
+DEFAULT_EDS_PATH = REPO_ROOT / "driver_datasheets_and_calculations" / "driver_configs" / "000100A300040300.eds"
 HOLD_STATE_FILE = SCRIPT_DIR / ".eip_servo_hold_state.json"
 HOLD_LOG_FILE = SCRIPT_DIR / ".eip_servo_hold.log"
 HOLD_PAUSE_MARKER = SCRIPT_DIR / ".eip_servo_hold_paused"
@@ -2680,7 +2680,7 @@ def run_servo_state_command(client: EipClient, enable: bool, rpi_us: int = 5000,
     params.ot_rpi_us = rpi_us
     params.to_rpi_us = rpi_us
     params.raw_ot_conn_size = 40 + 2 + 4
-    # docs/LOW_LEVEL_GANTRY_CONTROL.md / EXPECTED_ELECTROMECHANICAL_ASSEMBLY.md
+    # GANTRY_FIRMWARE.md / EXPECTED_ELECTROMECHANICAL_ASSEMBLY.md
     # indicate Kinetix requires the 32-bit Run/Idle header on O->T cyclic data.
     params.include_run_idle_header = True
 
@@ -2786,7 +2786,7 @@ def run_servo_state_command(client: EipClient, enable: bool, rpi_us: int = 5000,
     if enable and ok and not active_seen:
         print("  [WARN] Active bit never asserted during enable attempts.")
         print("  If shaft is still free, verify STO/SON wiring and drive enable chain")
-        print("  per docs/LOW_LEVEL_GANTRY_CONTROL.md and docs/EXPECTED_ELECTROMECHANICAL_ASSEMBLY.md.")
+        print("  per GANTRY_FIRMWARE.md and docs/EXPECTED_ELECTROMECHANICAL_ASSEMBLY.md.")
     if not status_seen:
         print("  [WARN] No valid status frames received while applying servo command.")
 

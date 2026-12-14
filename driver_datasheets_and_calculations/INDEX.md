@@ -1,53 +1,54 @@
-# driver_datasheets_and_calculations
+# Vendor catalog
 
-Vendor PDFs and generated panel artifacts for the gantry. Firmware mechanical
-constants cite these documents from `include/axis_drivetrain_params.h`.
-Production motion is **EtherNet/IP** (see `docs/EXPECTED_ELECTROMECHANICAL_ASSEMBLY.md`).
+Drive parameter sets in this folder, and where the vendor manuals are.
 
-## Present (selection)
+## In this folder
 
-| File | Role |
-|------|------|
-| `SCHUNK_design_technical_info.pdf` | Actuator / gripper selection |
-| `Technical Information_SCHUNK_ERD_04 Catalog section.pdf` | Theta ERD 04 catalog chapter |
-| `Technical Information_SCHUNK_ERD Catalog section.pdf` | Full ERD series catalog chapter |
-| `SCHUNK_ERD_Operating_Manual.pdf` | ERD assembly / operating manual |
-| `Optimization_Manual_Axis.pdf` | ERD manual tuning heuristic for Bosch-Rexroth/IndraWorks |
-| `SCHUNK_ERD-ERT_IndraDrive_CS_Commissioning_instructions.pdf` | IndraDrive CS commissioning |
-| `SCHUNK_ERD_motor_parameter-commissioning.zip` (+ extracted tree) | Motor params / IndraDrive `.par` / Motordatenblatt |
-| `SCHUNK_ERD04_Motordatenblatt_IndraDrive.pdf` / `SCHUNK_ERD04_Datasheet_IndraDrive.pdf` | ERD04 IndraDrive motor data (from zip) |
-| `Technical Information_Beta 100-ZRS*.pdf` | X belt actuator |
-| `Technical Information_Beta 80-SRS*.pdf` | Z ballscrew actuator |
-| `Technical Information_SCHUNK KGG 100-80*.pdf` | Gripper |
-| `AB_Kinetix5100_user_manual.pdf` | Kinetix 5100 |
-| `PUB00213R0_EtherNetIP_Developers_Guide.pdf` | ODVA EtherNet/IP Quick Start for Vendors Handbook |
-| `PUB00123R1_Common-Industrial_Protocol_and_Family_of_CIP_Networks.pdf` | ODVA overview of CIP and EtherNet/IP (2016) |
-| `PUB00028R1-Recommended-IP-Addressing-Methods-for-EtherNetIP-Devices.pdf` | ODVA IP addressing recommendations |
-| `EtherNetIP Interoperabiltiy Recommendations.pdf.pdf` | ODVA 2009 conference paper on interoperability and performance testing |
-| `PUB00070_Recommended-Functionality-for-EIP-Devices-v10.pdf` | ODVA Roundtable recommendations for EtherNet/IP devices (R10, 2018) |
-| CIP Networks Library Vol 1, Ed. 3.3 (not in git) | ODVA CIP specification (2007). All rights reserved: local copy only, do not commit |
-| CIP Networks Library Vol 2, Ed. 1.18 (not in git) | ODVA EtherNet/IP specification. Single-subscription licence, p. iii: local copy only, do not commit |
-| `AB_Kinetix_drive_specs.pdf` / `AB_Kinetix_motor_specs.pdf` | Drive / motor specs |
-| `2198-in003_-en-p.pdf` | Kinetix installation |
-| `R911325518_*HCS01_Commissioning Manual.pdf` | HCS01 connectors |
-| `Rexroth HCS-01 Drive Project Planning Manual*.pdf` | HCS01 type code |
-| `OA 1693058*.pdf` / `McMc order acknowledgement.pdf` | Purchase records |
-| `SDF08NK8X_manual_V3.0_2024.pdf` | Legacy pulse driver (reference only) |
+-   `driver_configs/`: Kinetix 5100 and HCS01 parameter sets, EDS files, the
+    IndraWorks project.
+-   `SCHUNK_ERD_motor_parameter-commissioning.zip` and its extracted tree: the
+    SCHUNK ERD motor package, without its PDFs.
+-   `2198-RD001_-en-p/` and `2198-RD002_-en-p/`, with their `.xlsx`: Kinetix
+    5100 fault codes and parameter reference as CSV; `tools/eip_test.py` reads
+    the fault codes.
 
-## Missing / pending
+## Vendor manuals
 
-| Document | Needed for |
-|----------|------------|
-| SCHUNK Trap Move attachments | Inertia / torque commissioning slots in `axis_drivetrain_params.h` |
-| 2198-IN020 | Formal TBIO pin drawing |
-| MPB-xxVRS Functional Description | HCS01 X31 details if needed beyond EIP |
+The PDFs are in the shared folder [`wt32-eth01-vendor-docs`][shared], at the
+paths they had here. The four `AB_Kinetix_*` PDFs,
+`SCHUNK_design_technical_info.pdf`, the Beta 100, Beta 80 and KGG 100-80 data
+and the two purchase records are in
+`Design Work/Gantry Mechanical System (v2 SCHUNK Components)/` instead.
 
-## Generated artifacts
+-   **Rockwell Kinetix 5100:** user manual, installation (`2198-in003`), drive
+    and motor specs, selection guide.
+-   **Rexroth HCS01 and IndraDrive:** commissioning (R911325518), project
+    planning (R911322210), MPx-18 functions (R911338673), MPx-16 to MPx-21
+    parameters (R911328651), the HCS01 parameter document.
+-   **SCHUNK:** ERD catalog sections, operating manual, IndraDrive CS
+    commissioning, axis optimization manual, ERD04 and per-controller motor
+    data, Beta 100 (X), Beta 80 (Z), KGG 100-80 (gripper).
+-   **ODVA:** PUB00213 (EtherNet/IP quick start for vendors), PUB00123 (CIP
+    overview), PUB00028 (IP addressing), PUB00070 (device recommendations), a
+    2009 interoperability paper.
+-   **Other:** WIZ850io (W5500 module), SDF08NK8X (legacy pulse driver),
+    purchase records.
+-   **Text extracts** of three manuals, with the scripts that made them: search
+    aids; cite the PDF.
 
-| File | Generator |
-|------|-----------|
-| `BOM.xlsx` | `tools/generate_bom.py` |
-| `WIRE_SIZE_SELECTION.xlsx` | `tools/generate_wire_size_selection.py` |
+The CIP Networks Library Vol 1 (Ed. 3.3, all rights reserved) and Vol 2 (Ed.
+1.18, single-subscription licence) are local copies only: never commit or share
+them.
 
-Optional PDF→markdown extraction: `tools/convert_pdfs_to_markdown.py` (output not
-kept in-repo; regenerate locally if needed for search).
+## Missing
+
+-   SCHUNK Trap Move attachments: the inertia and torque commissioning slots in
+    `axis_drivetrain_params.h`.
+-   2198-IN020: the TBIO pin drawing.
+-   MPB-xxVRS functional description: HCS01 X31, if needed beyond EtherNet/IP.
+
+## See also
+
+-   [Doc index](/docs/INDEX.md).
+
+[shared]: https://drive.google.com/drive/folders/1NL5sW1CT2gorexiiKgt4eoGlQNMBzlNm

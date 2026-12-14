@@ -1,34 +1,45 @@
 # EtherNetIP component - EtherNet/IP + CIP originator encoding and transport.
 #
 # Pure C++17 encoding (host-testable) plus ESP-IDF socket/scanner scaffolding.
-# Scanner is Kconfig-gated (default off); see docs/LOW_LEVEL_GANTRY_CONTROL.md.
+# Scanner is Kconfig-gated (default off); see GANTRY_FIRMWARE.md.
 
 idf_component_register(
     SRCS
-        "src/EipEncapsulation.cpp"
-        "src/EipCpf.cpp"
-        "src/CipMessageRouter.cpp"
-        "src/CipEthernetLink.cpp"
-        "src/CipTcpIpInterface.cpp"
-        "src/EipConnectionManager.cpp"
-        "src/Kinetix5100Assembly.cpp"
-        "src/Kinetix5100ParamAccess.cpp"
-        "src/Kinetix5100TuningClient.cpp"
-        "src/Hcs01ControlStatus.cpp"
-        "src/Hcs01Assembly.cpp"
-        "src/Hcs01ComwsClient.cpp"
-        "src/EipSession.cpp"
-        "src/EipIoConnection.cpp"
-        "src/EipScanner.cpp"
-        "src/EipMultiScanner.cpp"
-        "src/EipProcessImage.cpp"
-        "src/EipSocketW5500.cpp"
-        "src/EipScannerTask.cpp"
-        "src/EipRunTimeTrace.cpp"
-        "src/EipClass1TimingStats.cpp"
-        "src/EipReliabilityStats.cpp"
+        "src/protocol/EipEncapsulation.cpp"
+        "src/protocol/EipCpf.cpp"
+        "src/cip/CipMessageRouter.cpp"
+        "src/cip/CipEthernetLink.cpp"
+        "src/cip/CipTcpIpInterface.cpp"
+        "src/protocol/EipConnectionManager.cpp"
+        "src/kinetix/Kinetix5100Assembly.cpp"
+        "src/kinetix/Kinetix5100ParamAccess.cpp"
+        "src/kinetix/Kinetix5100TuningClient.cpp"
+        "src/hcs01/Hcs01ControlStatus.cpp"
+        "src/hcs01/Hcs01Assembly.cpp"
+        "src/hcs01/Hcs01ComwsClient.cpp"
+        "src/session/EipSession.cpp"
+        "src/scanner/EipIoConnection.cpp"
+        "src/scanner/EipScanner.cpp"
+        "src/task/EipMultiScanner.cpp"
+        "src/task/EipMultiScannerConnect.cpp"
+        "src/scanner/EipProcessImage.cpp"
+        "src/session/EipSocketW5500.cpp"
+        "src/task/EipScannerTask.cpp"
+        "src/scanner/EipScannerConfig.cpp"
+        "src/task/EipScannerDiag.cpp"
+        "src/timing/EipRunTimeTrace.cpp"
+        "src/timing/EipClass1TimingStats.cpp"
+        "src/timing/EipReliabilityStats.cpp"
     INCLUDE_DIRS
         "src"
+        "src/cip"
+        "src/protocol"
+        "src/session"
+        "src/scanner"
+        "src/task"
+        "src/timing"
+        "src/kinetix"
+        "src/hcs01"
     REQUIRES
         lwip
         esp_netif
